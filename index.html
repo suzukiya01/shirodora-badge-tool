@@ -122,7 +122,8 @@
 
       <div id="routeSummaryCards" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
-      <div id="routeNextActionBox" class="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 shadow-sm"></div>
+      <p class="text-xs text-stone-500">※ 虹バッジはLv32と金バッジに加え、本人の<strong>アビリティLv3取得済み</strong>も必要です（アビリティは本ツール未管理。「今すぐ交換OK」はバッジとLvのみの判定です）。</p>
+          <div id="routeNextActionBox" class="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 shadow-sm"></div>
 
       <div id="routeEffectBox" class="hidden rounded-2xl border border-violet-200 bg-violet-50/80 p-4"></div>
 
@@ -261,7 +262,7 @@
             </div>
           </div>
           <div id="coinPaceBox" class="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-600">
-            入手ペース目安：トロフィー争奪3勝 <strong class="text-stone-900">500枚/日</strong> ／ リーグ争奪5勝 <strong class="text-stone-900">700枚/日</strong> ／ 月間ミッション最大 <strong class="text-stone-900">2,500枚/月</strong>
+            入手ペース目安（開催時のみ）：トロフィー争奪バトル3勝で計<strong class="text-stone-900">500枚/日</strong>（100+100+300）／ ひとりでリーグ争奪5勝で計<strong class="text-stone-900">700枚/日</strong>（50×4+500）／ バッジの月間アイテムミッションは最大<strong class="text-stone-900">2,500枚</strong>の例あり。常設の入手先はデイリー福袋・城ドラ世界地図などです
           </div>
         </div>
 
@@ -301,9 +302,10 @@
       </div>
 
       <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 text-xs leading-relaxed text-stone-600 space-y-2">
-        <p><strong class="text-stone-900">「城とドラゴン 調査」ノート反映メモ：</strong>公式サイト「キャラ相性一覧」掲載は全<strong>196種類</strong>（大砲含む、2026年11月時点）、攻略サイト上の虹バッジ一覧は<strong>全136体</strong>。本ツールは検証済みの<strong>虹バッジ39キャラの完全親子ルート</strong>および派生する金・銀ルート（関連100体超）を収録しています。</p>
-        <p><strong class="text-stone-900">城レベルと解放の節目：</strong>城Lv12「景品所・BADGE交換」解放 ／ 城Lv35「研究所Lv11・アビLv1」／ <strong>城Lv40〜42「アビLv2・キャラLv32（虹バッジ到達）」</strong>／ 城Lv45「アビLv3・ソコヂカラ」／ 城Lv46「Lv40上限・ガチスキル」。</p>
-        <p><strong class="text-stone-900">育成系統とコイン枚数の注意：</strong>バフォメット以前のCP販売・コラボ（<strong>グループA</strong>）はレベルだけでなく全武具開発が必要、バフォメット以降・ガール・MIX・転生（<strong>グループB</strong>）はレベル直結型（装備は見た目専用）です。交換枚数は『キャラクター育成 Deep Research（2026-12-19）』の<strong>銅1,000／銀3,000／金9,000／虹15,000枚</strong>基準で計算しています。</p>
+        <p><strong class="text-stone-900">出典と確認日（2026-12-20監査）：</strong>親子ルートは攻略DB「game-tabi.com バッジ一覧」https://game-tabi.com/shirodora-badge/ の各キャラ虹バッジツリー39件と全件照合し、不足・誤りを修正しました。公式サイト（asobism.co.jp / news.asobism.co.jp）には必要Lv・交換枚数・親子ルート表の掲載を確認できなかったため、仕様数値は攻略サイト（shirodora-guide.com「バッジとは？」2026-11-11確認、shirodra.com）に基づきます。虹バッジ実装は全136体（shirodora-guide.com）とされますが、本ツール収録は虹39キャラのツリーのみで、未収録キャラのルートは表示しません。</p>
+        <p><strong class="text-stone-900">バッジの条件：</strong>銅＝本人所持（Lv1）／銀＝本人Lv18＋銅バッジ2つ（自分＋仲間1体）／金＝本人Lv27＋銀バッジ2〜3つ／虹＝本人Lv32＋<strong>アビリティLv3取得済み</strong>＋金バッジ2〜3つ。交換は城Lv12で解放される酒場の景品所「BADGE交換」、コインは銅1,000／銀3,000／金9,000／虹15,000枚。アビリティLv3には研究所Lv13（城Lv45）等が必要なため、虹バッジ到達は城Lv45以降が目安です（アビリティ所持は本ツールでは管理していません）。</p>
+        <p><strong class="text-stone-900">発動仕様：</strong>バッジは「腕ONスタジアム」「腕くらべON」以外のバトルで、通常デッキ内1個がランダム選出され、対応キャラが選出されたときに効果が発揮されます。リーダーと剣士のバッジは選出されません（サブリーダーは選出対象）。剣士などバッジ自体がないキャラ、虹バッジ未実装のキャラもいます。</p>
+        <p><strong class="text-stone-900">逆引きの範囲：</strong>影響チェックは本ツール収録の検証済みツリー内でのみ計算します。未収録キャラへの影響は表示されません。</p>
       </div>
     </section>
   </main>
@@ -400,7 +402,8 @@
       'パワードスーツ': ['巨大ロボ', 'パワードスーツ'],
       '雪ん子': ['おじさんハウス', '雪ん子'],
       'ラビット': ['魔導機兵', 'ラビット'],
-      'ゼウス': ['プリティキャット', 'ゼウス']
+      'ゼウス': ['プリティキャット', 'ゼウス'],
+      'グリーンドラゴン': ['ケットシー', 'グリーンドラゴン']
     };
 
     const BASE_GOLD_REQS = {
@@ -440,7 +443,7 @@
       'ドラゴンライダー': ['メデューサ', 'ドラゴンライダー'],
       'チビドラ': ['マーメイド', 'おじさんハウス', 'チビドラ'],
       'おじさんハウス': ['ゴースト', 'おじさんハウス'],
-      'バクダンおやじ': ['ゴーレム', 'バクダンおやじ'],
+      'バクダンおやじ': ['ゴーレム', 'ミノタウロス', 'バクダンおやじ'],
       'カンガルー': ['重剣士', 'カンガルー'],
       'バット': ['エンジェル', 'バット'],
       'ネズミ剣士': ['マリオネット', 'デス', 'ネズミ剣士'],
@@ -480,7 +483,9 @@
       'フォックス': ['雪ん子', 'フォックス'],
       'コング': ['ラビット', 'コング'],
       'アマゾネス': ['アマゾネス', 'トロール', 'コロポックル'],
-      'ゼウス': ['魔法使い', 'フェアリー', 'ゼウス']
+      'ゼウス': ['魔法使い', 'フェアリー', 'ゼウス'],
+      'ワイバーン': ['ワイバーン', '魔導機兵'],
+      'グリーンドラゴン': ['スライム', '鬼ん子', 'グリーンドラゴン']
     };
 
     const BASE_RAINBOW_REQS = {
@@ -532,72 +537,8 @@
       }
     };
 
-    // Verified direct impacts beyond our 35 trees (from game-tabi.com / shirodra.com)
-    const EXTRA_DIRECT_IMPACTS = [
-      ['アーチャー', 'silver', 'レッドドラゴン', 'gold'],
-      ['アーチャー', 'gold', 'ドラゴンライダー', 'rainbow'], ['アーチャー', 'gold', 'ウィッチ', 'rainbow'],
-      ['アーチャー', 'silver', 'ゴブリンバイク', 'gold'], ['アーチャー', 'silver', 'ゴクウ', 'gold'],
-      ['魔法使い', 'gold', '巨大ロボ', 'rainbow'], ['魔法使い', 'gold', 'ヘッジホッグ', 'rainbow'], ['魔法使い', 'gold', 'ケットシー', 'rainbow'],
-      ['魔法使い', 'silver', 'プリティキャット', 'gold'], ['魔法使い', 'silver', 'ゼウス', 'gold'], ['魔法使い', 'silver', 'フリーレン', 'gold'],
-      ['魔法使い', 'bronze', 'ウィッチ', 'silver'],
-      ['ゴブリン', 'gold', 'ゴブリンUFO', 'rainbow'], ['ゴブリン', 'gold', 'サイクロガール', 'rainbow'], ['ゴブリン', 'gold', 'シマリス', 'rainbow'],
-      ['スケルトン', 'gold', 'リリス', 'rainbow'], ['スケルトン', 'gold', 'チビホワ', 'rainbow'], ['スケルトン', 'gold', 'ノーム三兄弟', 'rainbow'],
-      ['スケルトン', 'silver', 'ホワドラガール', 'gold'], ['スケルトン', 'silver', 'サイクロスケルトン', 'gold'],
-      ['リザードマン', 'gold', 'ガッツ', 'rainbow'], ['リザードマン', 'gold', 'ディケイド', 'rainbow'],
-      ['リザードマン', 'silver', '竜剣士レードラ', 'gold'], ['リザードマン', 'bronze', 'サイクロスケルトン', 'silver'],
-      ['オーク', 'gold', 'ヴァルキリー', 'rainbow'], ['オーク', 'gold', 'チビクロプス', 'rainbow'],
-      ['オーク', 'silver', '金木研', 'gold'], ['オーク', 'bronze', 'ゴーカイレッド', 'silver'],
-      ['デビル', 'gold', 'サタン', 'rainbow'], ['デビル', 'gold', 'デス', 'rainbow'], ['デビル', 'gold', 'マミー', 'rainbow'],
-      ['デビル', 'bronze', '金木研', 'silver'],
-      ['騎馬兵', 'gold', 'ヌボボ', 'rainbow'], ['騎馬兵', 'silver', 'トレントガール', 'gold'], ['騎馬兵', 'silver', 'メタドラガール', 'gold'],
-      ['メデューサ', 'gold', 'ジャイアントパンダ', 'rainbow'], ['メデューサ', 'gold', 'キメラガール', 'rainbow'], ['メデューサ', 'bronze', 'サキュバス', 'silver'],
-      ['マタンゴ', 'gold', 'ふとっちょ剣士', 'rainbow'], ['マタンゴ', 'gold', 'イフリート', 'rainbow'],
-      ['マタンゴ', 'silver', 'トレントガール', 'gold'], ['マタンゴ', 'bronze', 'なめこ', 'silver'],
-      ['マーメイド', 'gold', 'プリンセス', 'rainbow'], ['マーメイド', 'gold', 'ブルドラガールズ', 'rainbow'],
-      ['マーメイド', 'silver', '古代魔導士', 'gold'], ['マーメイド', 'bronze', 'ポセイドーン', 'silver'],
-      ['ワイバーン', 'gold', 'ゾンビ', 'rainbow'], ['ワイバーン', 'gold', 'ミノガール', 'rainbow'], ['ワイバーン', 'gold', 'トレントガール', 'rainbow'],
-      ['ワイバーン', 'bronze', 'スカイドリーマー', 'silver'],
-      ['魔導機兵', 'gold', 'サムライビートル', 'rainbow'], ['魔導機兵', 'gold', '重剣士', 'rainbow'], ['魔導機兵', 'gold', 'メタルドラゴン', 'rainbow'],
-      ['魔導機兵', 'silver', '皇獣ガオウダーク', 'gold'], ['魔導機兵', 'bronze', 'ラビット', 'silver'], ['魔導機兵', 'bronze', 'バルーンガール', 'silver'],
-      ['キラービー', 'gold', 'クイーンビー', 'rainbow'], ['キラービー', 'gold', 'ネズミ剣士', 'rainbow'],
-      ['キラービー', 'bronze', 'ホワドラガール', 'silver'], ['キラービー', 'bronze', 'パピヨン', 'silver'],
-      ['エンジェル', 'gold', 'アークエンジェル', 'rainbow'], ['エンジェル', 'gold', '則巻アラレ', 'rainbow'], ['エンジェル', 'gold', 'シマリス', 'rainbow'],
-      ['エンジェル', 'bronze', 'ピクシードラゴン', 'silver'],
-      ['カタパルト', 'gold', 'ゾンビ', 'rainbow'], ['カタパルト', 'gold', 'ロックマン', 'rainbow'],
-      ['カタパルト', 'silver', 'バカボンのパパ', 'gold'], ['カタパルト', 'silver', 'メタルドラゴン', 'gold'],
-      ['サイクロプス', 'gold', 'ヌボボ', 'rainbow'], ['サイクロプス', 'gold', '浦飯幽助', 'rainbow'],
-      ['サイクロプス', 'silver', 'クラーケン', 'gold'], ['サイクロプス', 'silver', 'チビクロプス', 'gold'], ['サイクロプス', 'silver', 'サイクロスケルトン', 'gold'],
-      ['サイクロプス', 'bronze', 'サイクロガール', 'silver'],
-      ['ゴーレム', 'gold', 'ノーム三兄弟', 'rainbow'], ['ゴーレム', 'gold', '麻倉葉', 'rainbow'],
-      ['ゴーレム', 'bronze', 'ゴーレムガール', 'silver'],
-      ['キメラ', 'gold', 'キラーカマキリ', 'rainbow'], ['キメラ', 'gold', 'ワーウルフ', 'rainbow'],
-      ['キメラ', 'silver', 'チビグリ', 'gold'], ['キメラ', 'silver', '皇獣ガオウダーク', 'gold'], ['キメラ', 'bronze', 'キメラガール', 'silver'],
-      ['アシュラ', 'gold', 'チビブラ', 'rainbow'], ['アシュラ', 'gold', '金木研', 'rainbow'],
-      ['アシュラ', 'silver', 'イフリート', 'gold'], ['アシュラ', 'bronze', '竜剣士レードラ', 'silver'],
-      ['ハーピー', 'bronze', 'バット', 'silver'], ['ハーピー', 'silver', 'クラーケンガール', 'gold'],
-      ['グリフォン', 'gold', 'ペンギン', 'rainbow'], ['グリフォン', 'gold', 'ロックマン', 'rainbow'], ['グリフォン', 'gold', 'アークエンジェル', 'rainbow'],
-      ['グリフォン', 'silver', 'MFバルキリー', 'gold'], ['グリフォン', 'bronze', '麻倉葉', 'silver'],
-      ['スライム', 'gold', 'ヒュドラ', 'rainbow'], ['スライム', 'gold', '麻倉葉', 'rainbow'], ['スライム', 'bronze', 'リムル＝テンペスト', 'silver'],
-      ['ミノタウロス', 'gold', 'コング', 'rainbow'], ['ミノタウロス', 'bronze', 'ミノガール', 'silver'],
-      ['ドラゴンライダー', 'gold', '特殊部隊', 'rainbow'], ['ドラゴンライダー', 'gold', 'メタルドラゴン', 'rainbow'], ['ドラゴンライダー', 'gold', 'イフリート', 'rainbow'],
-      ['おじさんハウス', 'gold', 'サイクロガール', 'rainbow'], ['おじさんハウス', 'gold', 'アリンコ', 'rainbow'],
-      ['おじさんハウス', 'silver', 'マツリガミ', 'gold'], ['おじさんハウス', 'bronze', '雪ん子', 'silver'], ['おじさんハウス', 'bronze', 'チビホワ', 'silver'],
-      ['レッドドラゴン', 'gold', '鬼ん子', 'rainbow'], ['レッドドラゴン', 'gold', '竜剣士レードラ', 'rainbow'], ['レッドドラゴン', 'bronze', 'レッドラガール', 'silver'],
-      ['チビドラ', 'gold', 'ヘッジホッグ', 'rainbow'], ['チビドラ', 'gold', 'レッドラガール', 'rainbow'],
-      ['チビドラ', 'silver', 'クイーンビー', 'gold'], ['チビドラ', 'silver', '坂田銀時', 'gold'], ['チビドラ', 'bronze', '森羅日下部', 'silver'],
-      ['ブルードラゴン', 'gold', 'タートルキャノン', 'rainbow'], ['ブルードラゴン', 'gold', '竜魔導士ブルード', 'rainbow'], ['ブルードラゴン', 'bronze', 'ブルドラガールズ', 'silver'],
-      ['コロポックル', 'silver', 'アマゾネス', 'gold'], ['コロポックル', 'silver', 'ヴィーナス', 'gold'],
-      ['ホワイトドラゴン', 'gold', 'カエル剣士', 'rainbow'], ['ホワイトドラゴン', 'gold', 'チビホワ', 'rainbow'],
-      ['ホワイトドラゴン', 'silver', 'ケットシー', 'gold'], ['ホワイトドラゴン', 'silver', 'イフリート', 'gold'],
-      ['ブラックドラゴン', 'gold', 'マーマン', 'rainbow'], ['ブラックドラゴン', 'gold', 'アマゾネス', 'rainbow'], ['ブラックドラゴン', 'gold', 'ジャイアントクラブ', 'rainbow'],
-      ['ブラックドラゴン', 'silver', '麻倉葉', 'gold'], ['ブラックドラゴン', 'bronze', 'チビブラ', 'silver'], ['ブラックドラゴン', 'bronze', 'ブラドラガール', 'silver'],
-      ['グリーンドラゴン', 'bronze', 'アカズキン', 'silver'], ['グリーンドラゴン', 'bronze', 'アヌビス', 'silver'], ['グリーンドラゴン', 'bronze', 'パンダガール', 'silver'],
-      ['パワードスーツ', 'silver', 'メタドラガール', 'gold'], ['パワードスーツ', 'silver', 'アヌビス', 'gold'], ['パワードスーツ', 'silver', '竜守護者メタル', 'gold'], ['パワードスーツ', 'bronze', 'スタードラゴン', 'silver'],
-      ['古代魔導士', 'gold', 'ゴースト', 'rainbow'], ['古代魔導士', 'silver', 'シャーク', 'gold'], ['古代魔導士', 'silver', 'マミー', 'gold'], ['古代魔導士', 'bronze', 'ホワイトドラゴン', 'silver'],
-      ['トレント', 'gold', 'なめこ', 'rainbow'], ['トレント', 'gold', 'トレントガール', 'rainbow'], ['トレント', 'silver', 'ゴースト', 'gold'], ['トレント', 'silver', 'パピヨン', 'gold'], ['トレント', 'bronze', 'ミノタウロス', 'silver'], ['トレント', 'bronze', 'トレントガール', 'silver'],
-      ['アマゾネス', 'gold', 'マリオネット', 'rainbow'], ['アマゾネス', 'gold', 'レム', 'rainbow'], ['アマゾネス', 'silver', 'マザースパイダー', 'gold'], ['アマゾネス', 'silver', 'ペンギン', 'gold'], ['アマゾネス', 'silver', 'リムル＝テンペスト', 'gold'], ['アマゾネス', 'bronze', 'デビル', 'silver'], ['アマゾネス', 'bronze', 'ガッツ', 'silver'],
-      ['ゼウス', 'gold', 'プリンセス', 'rainbow'], ['ゼウス', 'gold', 'ミノガール', 'rainbow'], ['ゼウス', 'silver', 'フランケン', 'gold'], ['ゼウス', 'silver', '麻倉葉', 'gold'], ['ゼウス', 'silver', 'ウルトラヒーロー', 'gold'], ['ゼウス', 'bronze', 'キラービー', 'silver']
-    ];
+    // 逆引きは下記の検証済みツリー（銀・金・虹前提）から計算する。未検証の直接影響リストは2026-12-20監査で削除した。
+    const EXTRA_DIRECT_IMPACTS = [];
 
     const TIER_ORDER = ['bronze', 'silver', 'gold', 'rainbow'];
     const TIER_META = {
@@ -1042,7 +983,7 @@
             <span class="${TIER_META[state.selectedTier].badgeClass} rounded px-2 py-0.5 text-xs font-bold">${TIER_META[state.selectedTier].full}効果</span>
             ${eff && (state.selectedTier === 'gold' || state.selectedTier === 'rainbow')
               ? `<span class="text-sm font-bold text-violet-950">個別：${esc(eff[state.selectedTier])}</span>`
-              : `<span class="text-xs font-semibold text-violet-900">小・中型：${esc(tierEff.small)} ／ 大型：${esc(tierEff.large)}</span>`}
+              : `<span class="text-xs font-semibold text-violet-900">中型：${esc(tierEff.small)} ／ 大型：${esc(tierEff.large)}</span>`}
           </div>
           ${noteInfo ? `<div class="text-xs text-violet-800"><span class="rounded bg-white/80 px-2 py-0.5 font-bold text-violet-900">${esc(noteInfo.role)}</span> <span class="ml-1">${esc(noteInfo.meta)}</span></div>` : ''}
         </div>`;
@@ -1178,7 +1119,7 @@
         <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
           <div class="text-xs font-bold text-stone-500">金バッジ所持</div>
           <div class="mt-1 text-2xl font-extrabold text-amber-600">${goldBadges}個</div>
-          <div class="mt-0.5 text-xs text-stone-500">${goldBadges < 10 ? `次の節目10個まであと${10 - goldBadges}` : goldBadges < 50 ? `次の節目50個まであと${50 - goldBadges}` : '50個達成！次は全金'}</div>
+          <div class="mt-0.5 text-xs text-stone-500">${'収録ツリー内の金バッジ対象は' + Object.keys(g.gold).length + 'キャラ'}</div>
         </div>
         <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
           <div class="text-xs font-bold text-stone-500">虹バッジ所持</div>
@@ -1208,6 +1149,8 @@
         const lv = getCharLevel(n);
         const tierBtns = TIER_ORDER.map(t => {
           const on = hasBadge(n, t);
+          const avail = t === 'bronze' || !!g[t][n];
+          if (!avail) return `<span class="rounded-md bg-stone-50 px-2 py-1 text-xs font-bold text-stone-300" title="本ツール未収録（虹未実装の場合あり）">${TIER_META[t].label}未収録</span>`;
           return `<button type="button" data-toggle-badge="${esc(n)}" data-badge-tier="${t}" class="rounded-md px-2 py-1 text-xs font-bold transition ${on ? TIER_META[t].badgeClass : 'bg-stone-100 text-stone-500 hover:bg-stone-200'}">${TIER_META[t].label}</button>`;
         }).join('');
         return `
