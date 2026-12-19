@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>城ドラ バッジ取得ルート＆影響逆引きツール</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap');
+    html { font-size: 15px; }
+    body {
+      font-family: 'Noto Sans JP', 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #f4f2ec;
+      color: #1c2026;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .badge-bronze { background: linear-gradient(135deg, #c27435, #8a4b19); color: #fff; }
+    .badge-silver { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
+    .badge-gold { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+    .badge-rainbow { background: linear-gradient(135deg, #e11d48, #d97706, #059669, #2563eb, #7c3aed); color: #fff; }
+    .tree-branch {
+      border-left: 3px solid #d6d3d1;
+      margin-left: 14px;
+      padding-left: 16px;
+    }
+    .tree-branch-done {
+      border-left: 3px solid #86efac;
+      margin-left: 14px;
+      padding-left: 16px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-6xl px-4 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-white shadow-sm">
+            <i data-lucide="shield" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-stone-900">城ドラ バッジ取得ルート＆影響逆引き</h1>
+            <p class="text-xs text-stone-600">虹・金・銀・銅の親子ツリーと「取るとどのキャラに影響するか」をひと目で確認</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="headerBadgeSummary" class="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">所持バッジ 0個</span>
+          <span id="headerCharCount" class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-700">関連 0キャラ</span>
+          <button id="openNewWindowBtn" type="button" class="inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-bold text-stone-700 transition hover:border-amber-400 hover:bg-amber-50" title="新しいウィンドウ（タブ）で開く">
+            <i data-lucide="external-link" class="h-3.5 w-3.5"></i>別ウィンドウ
+          </button>
+          <button id="headerClearBtn" type="button" class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100" title="保存された履歴・登録データをすべて消去">
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>履歴クリア
+          </button>
+        </div>
+      </div>
+
+      <nav class="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-0.5" role="tablist">
+        <button data-tab="route" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-bold text-white transition">
+          <i data-lucide="git-branch" class="h-4 w-4"></i>親子ツリー確認
+        </button>
+        <button data-tab="reverse" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-bold text-stone-700 transition hover:bg-stone-200">
+          <i data-lucide="sparkles" class="h-4 w-4"></i>逆引き（影響チェック）
+        </button>
+        <button data-tab="box" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-bold text-stone-700 transition hover:bg-stone-200">
+          <i data-lucide="check-square" class="h-4 w-4"></i>所持キャラ・バッジ
+        </button>
+        <button data-tab="manage" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-bold text-stone-700 transition hover:bg-stone-200">
+          <i data-lucide="plus-circle" class="h-4 w-4"></i>追加・コイン計算
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pt-5">
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-bold text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
+
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        <h3 id="modalTitle" class="text-base font-extrabold text-stone-900">確認</h3>
+        <p id="modalMessage" class="mt-2 text-sm leading-relaxed text-stone-600"></p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button id="modalCancel" class="rounded-xl bg-stone-100 px-4 py-2 text-sm font-bold text-stone-700 hover:bg-stone-200">キャンセル</button>
+          <button id="modalOk" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: PARENT-CHILD ROUTE TREE -->
+    <section id="tab-route" class="tab-panel space-y-4">
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="grid grid-cols-1 gap-3.5 md:grid-cols-12 md:items-end">
+          <div class="md:col-span-4">
+            <label for="routeCharFilter" class="block text-sm font-bold text-stone-700">キャラ検索で絞り込み</label>
+            <input id="routeCharFilter" type="text" placeholder="例：ドラ、スケ、ゴブ、パワード…" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:bg-white focus:outline-none" />
+          </div>
+          <div class="md:col-span-4">
+            <label for="routeCharSelect" class="block text-sm font-bold text-stone-700">確認したいキャラクター</label>
+            <select id="routeCharSelect" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-bold text-stone-900 focus:border-amber-500 focus:bg-white focus:outline-none"></select>
+          </div>
+          <div class="md:col-span-4">
+            <span class="block text-sm font-bold text-stone-700">目標バッジ段階</span>
+            <div id="tierSelector" class="mt-1.5 flex gap-1.5">
+              <button data-tier="bronze" class="tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">銅</button>
+              <button data-tier="silver" class="tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">銀</button>
+              <button data-tier="gold" class="tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">金</button>
+              <button data-tier="rainbow" class="tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">虹</button>
+            </div>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-stone-600">
+          各カードの <span class="font-bold text-emerald-700">「バッジ済」</span> を押すと所持済みにできます。親バッジ（金・銀）を済にすると、その下の前提ツリーは自動で「親所持で不要」になります。<span class="text-stone-500">（※段階ボタンが薄いキャラは「未実装」ではなく本ツールへのルート未収録です。「追加・コイン計算」から登録できます）</span>
+        </p>
+        <p class="mt-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs leading-relaxed text-stone-600">
+          <strong class="text-stone-800">育成メモ（調査ノートより）：</strong>一度ふ化したタマゴは戻せません。バッジ目的のふ化は手札事故を防ぐため補欠枠（自由枠最大6）や大型ふ化で調整し、序盤〜中盤は「剣士・リーダー（アビLv3）・サブリーダー・固定大型2体」を優先しましょう。
+        </p>
+      </div>
+
+      <div id="routeSummaryCards" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+      <div id="routeNextActionBox" class="rounded-2xl border border-amber-300 bg-amber-50/80 p-4 shadow-sm"></div>
+
+      <div id="routeEffectBox" class="hidden rounded-2xl border border-violet-200 bg-violet-50/80 p-4"></div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="network" class="h-5 w-5 text-amber-600"></i>バッジ親子ツリー
+          </h2>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-stone-600">
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-emerald-500"></span>所持済</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-amber-400"></span>今すぐ交換OK</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-stone-300"></span>前提待ち</span>
+          </div>
+        </div>
+        <div id="routeTreeContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="list-checks" class="h-5 w-5 text-amber-600"></i>未達成ルートで必要なキャラとLv
+          </h2>
+          <span id="routeCountBadge" class="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-700"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[460px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 text-stone-500">
+                <th class="py-2.5 pr-3 font-bold">キャラ名</th>
+                <th class="px-2 py-2.5 font-bold">必要バッジ</th>
+                <th class="px-2 py-2.5 font-bold">必要Lv</th>
+                <th class="px-2 py-2.5 font-bold">所持Lv</th>
+              </tr>
+            </thead>
+            <tbody id="routeReqTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REVERSE LOOKUP WITH CASCADING IMPACT -->
+    <section id="tab-reverse" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="grid grid-cols-1 gap-3.5 md:grid-cols-12 md:items-end">
+          <div class="md:col-span-4">
+            <label for="reverseCharSearch" class="block text-sm font-bold text-stone-700">素材キャラ名で検索</label>
+            <input id="reverseCharSearch" type="text" placeholder="例：ゴーレム、キメラ、マーマン…" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:bg-white focus:outline-none" />
+          </div>
+          <div class="md:col-span-4">
+            <label for="reverseCharSelect" class="block text-sm font-bold text-stone-700">対象キャラ</label>
+            <select id="reverseCharSelect" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-bold text-stone-900 focus:border-amber-500 focus:bg-white focus:outline-none"></select>
+          </div>
+          <div class="md:col-span-4">
+            <span class="block text-sm font-bold text-stone-700">どのバッジを取った時の影響を見る？</span>
+            <div id="reverseTierSelector" class="mt-1.5 flex gap-1.5">
+              <button data-rev-tier="bronze" class="rev-tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">銅</button>
+              <button data-rev-tier="silver" class="rev-tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">銀</button>
+              <button data-rev-tier="gold" class="rev-tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition">金</button>
+            </div>
+          </div>
+        </div>
+        <div id="reverseQuickChips" class="mt-3.5 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="reverseImpactBanner" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+      <div id="reverseResultContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: MY BOX & OWNED BADGES -->
+    <section id="tab-box" class="tab-panel hidden space-y-4">
+      <div id="boxSummaryCards" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="boxRainbowHeading" class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="award" class="h-5 w-5 text-amber-600"></i>虹バッジ収録キャラの達成状況
+          </h2>
+          <span class="text-xs text-stone-500">クリックで親子ツリーへ</span>
+        </div>
+        <div id="boxReadinessGrid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="users" class="h-5 w-5 text-amber-600"></i>所持キャラLv・所持バッジ管理
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            <input id="boxSearchInput" type="text" placeholder="キャラ名を絞り込み…" class="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-sm focus:border-amber-500 focus:bg-white focus:outline-none" />
+            <button id="boxResetBtn" class="rounded-xl bg-stone-100 px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-rose-50 hover:text-rose-700">すべてリセット</button>
+          </div>
+        </div>
+        <p class="mb-3 text-xs text-stone-500">※ 銅・銀・金・虹ボタンをタップして所持バッジを記録できます（自動保存）。</p>
+        <div id="boxCharList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CUSTOM & COIN CALC -->
+    <section id="tab-manage" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="coins" class="h-5 w-5 text-amber-600"></i>バッジコイン計算機
+          </h2>
+          <p class="mt-1 text-xs text-stone-600">交換予定の個数を入力すると必要枚数を計算します（銅1,000 / 銀3,000 / 金9,000 / 虹15,000枚）。</p>
+          <div class="mt-4 space-y-2.5">
+            <div class="flex items-center justify-between rounded-xl bg-stone-50 px-3.5 py-2.5">
+              <span class="flex items-center gap-2 text-sm font-bold"><span class="badge-bronze rounded px-2 py-0.5 text-xs">銅</span>1,000枚 / 個</span>
+              <input id="coinBronze" type="number" min="0" value="0" class="coin-input w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold" />
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-stone-50 px-3.5 py-2.5">
+              <span class="flex items-center gap-2 text-sm font-bold"><span class="badge-silver rounded px-2 py-0.5 text-xs">銀</span>3,000枚 / 個</span>
+              <input id="coinSilver" type="number" min="0" value="0" class="coin-input w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold" />
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-stone-50 px-3.5 py-2.5">
+              <span class="flex items-center gap-2 text-sm font-bold"><span class="badge-gold rounded px-2 py-0.5 text-xs">金</span>9,000枚 / 個</span>
+              <input id="coinGold" type="number" min="0" value="0" class="coin-input w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold" />
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-stone-50 px-3.5 py-2.5">
+              <span class="flex items-center gap-2 text-sm font-bold"><span class="badge-rainbow rounded px-2 py-0.5 text-xs">虹</span>15,000枚 / 個</span>
+              <input id="coinRainbow" type="number" min="0" value="0" class="coin-input w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold" />
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5">
+              <span class="text-sm font-bold text-amber-950">現在の所持コイン</span>
+              <input id="coinOwned" type="number" min="0" value="0" step="100" class="coin-input w-28 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold text-amber-950" />
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-stone-900 p-3.5 text-white">
+              <div class="text-xs text-stone-300">必要合計</div>
+              <div id="coinTotalNeed" class="mt-0.5 text-xl font-extrabold">0 枚</div>
+            </div>
+            <div class="rounded-xl border border-stone-200 bg-stone-50 p-3.5">
+              <div class="text-xs text-stone-500">不足分（残り）</div>
+              <div id="coinRemaining" class="mt-0.5 text-xl font-extrabold text-amber-700">0 枚</div>
+            </div>
+          </div>
+          <div id="coinPaceBox" class="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-600">
+            入手ペース目安：トロフィー争奪3勝 <strong class="text-stone-900">500枚/日</strong> ／ リーグ争奪5勝 <strong class="text-stone-900">700枚/日</strong> ／ 月間ミッション最大 <strong class="text-stone-900">2,500枚/月</strong>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+            <i data-lucide="file-plus-2" class="h-5 w-5 text-amber-600"></i>他キャラの親子ルートを追加
+          </h2>
+          <p class="mt-1 text-xs text-stone-600">未収録のコラボ・最新キャラも、必要な下位バッジを登録すれば同じツリー＆逆引き影響チェックに反映されます。</p>
+          <form id="customCharForm" class="mt-4 space-y-3">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div>
+                <label for="customName" class="block text-sm font-bold text-stone-700">追加するキャラ名</label>
+                <input id="customName" type="text" required placeholder="例：トレント" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:border-amber-500 focus:bg-white focus:outline-none" />
+              </div>
+              <div>
+                <label for="customTier" class="block text-sm font-bold text-stone-700">追加する段階</label>
+                <select id="customTier" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold focus:border-amber-500 focus:bg-white focus:outline-none">
+                  <option value="silver">銀バッジ（銅を指定）</option>
+                  <option value="gold">金バッジ（銀を指定）</option>
+                  <option value="rainbow">虹バッジ（金を指定）</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="customChildren" class="block text-sm font-bold text-stone-700">必要な下位バッジのキャラ名（カンマ区切り）</label>
+              <input id="customChildren" type="text" required placeholder="例：マタンゴ、スライム" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:border-amber-500 focus:bg-white focus:outline-none" />
+            </div>
+            <button type="submit" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-amber-700">
+              <i data-lucide="plus" class="h-4 w-4"></i>親子ルールを登録して開く
+            </button>
+          </form>
+          <div id="customCharListBox" class="mt-4 hidden border-t border-stone-100 pt-3">
+            <h3 class="text-xs font-bold text-stone-500">追加済みカスタムルール</h3>
+            <div id="customCharList" class="mt-2 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 text-xs leading-relaxed text-stone-600 space-y-2">
+        <p><strong class="text-stone-900">「城とドラゴン 調査」ノート反映メモ：</strong>公式サイト「キャラ相性一覧」掲載は全<strong>196種類</strong>（大砲含む、2026年11月時点）、攻略サイト上の虹バッジ一覧は<strong>全136体</strong>。本ツールは検証済みの<strong>虹バッジ39キャラの完全親子ルート</strong>および派生する金・銀ルート（関連100体超）を収録しています。</p>
+        <p><strong class="text-stone-900">城レベルと解放の節目：</strong>城Lv12「景品所・BADGE交換」解放 ／ 城Lv35「研究所Lv11・アビLv1」／ <strong>城Lv40〜42「アビLv2・キャラLv32（虹バッジ到達）」</strong>／ 城Lv45「アビLv3・ソコヂカラ」／ 城Lv46「Lv40上限・ガチスキル」。</p>
+        <p><strong class="text-stone-900">育成系統とコイン枚数の注意：</strong>バフォメット以前のCP販売・コラボ（<strong>グループA</strong>）はレベルだけでなく全武具開発が必要、バフォメット以降・ガール・MIX・転生（<strong>グループB</strong>）はレベル直結型（装備は見た目専用）です。交換枚数は『キャラクター育成 Deep Research（2026-12-19）』の<strong>銅1,000／銀3,000／金9,000／虹15,000枚</strong>基準で計算しています。</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const BASE_SILVER_REQS = {
+      'アーチャー': ['アーチャー', 'チビドラ'],
+      'チビクロプス': ['エンジェル', 'チビクロプス'],
+      'マーマン': ['マーマン', '雪ん子'],
+      'ブルードラゴン': ['魔法使い', 'ブルードラゴン'],
+      '魔法使い': ['魔法使い', 'ゴースト'],
+      'キメラ': ['ゴブリン', 'キメラ'],
+      'レッドドラゴン': ['アーチャー', 'レッドドラゴン'],
+      'サムライビートル': ['ヒュドラ', 'サムライビートル'],
+      'ゴブリン': ['ゴブリン', 'ジャイアントサイ'],
+      '騎馬兵': ['騎馬兵', 'クレイジーフラワー'],
+      'キラービー': ['キラービー', 'ゼウス'],
+      'リザードマン': ['リザードマン', 'エルフ'],
+      'ゴブリンバイク': ['ミノタウロス', 'ゴブリンバイク'],
+      'スケルトン': ['スケルトン', 'ゾンビ'],
+      'マザースパイダー': ['マザースパイダー', 'ヴァルキリー'],
+      'アマゾネス': ['ワイバーン', 'アマゾネス'],
+      'ペンギン': ['キメラ', 'ペンギン'],
+      'シャーク': ['ゴブリンUFO', 'シャーク'],
+      'デス': ['スケルトン', 'デス'],
+      'ジャイアントベビー': ['キラービー', 'ジャイアントベビー'],
+      'デビル': ['デビル', 'アマゾネス'],
+      '重剣士': ['クイーンビー', '重剣士'],
+      'オーク': ['オーク', 'サキュバス'],
+      'クレイジーフラワー': ['クレイジーフラワー', 'フォックス'],
+      'メデューサ': ['メデューサ', 'ジャイアントパンダ'],
+      '巨大ロボ': ['カタパルト', '巨大ロボ'],
+      'チビブル': ['鬼ん子', 'チビブル'],
+      'エルフ': ['ヴィーナス', 'エルフ'],
+      'アシュラ': ['アシュラ', 'タートルキャノン'],
+      'クラーケン': ['ジャイアントクラブ', 'クラーケン'],
+      'フクロウ': ['トロール', 'フクロウ'],
+      'アークエンジェル': ['ヌボボ', 'アークエンジェル'],
+      'カエル剣士': ['カエル剣士', 'ジャイアントベビー'],
+      'ジャイアントサイ': ['ゴーレム', 'ジャイアントサイ'],
+      'フォックス': ['レッドドラゴン', 'フォックス'],
+      'サタン': ['デビル', 'サタン'],
+      'ヌボボ': ['コング', 'ヌボボ'],
+      'バクダンおやじ': ['バクダンおやじ', 'サタン'],
+      'マーメイド': ['マーメイド', 'バーサーカー'],
+      'ヒュドラ': ['アシュラ', 'ヒュドラ'],
+      'ジャイアントパンダ': ['ラビット', 'ジャイアントパンダ'],
+      'サイクロプス': ['騎馬兵', 'サイクロプス'],
+      'おじさんハウス': ['おじさんハウス', 'ふとっちょ剣士'],
+      'マンドラゴラ': ['マンドラゴラ', 'チビクロプス'],
+      'ミノタウロス': ['ミノタウロス', 'トレント'],
+      'ジャイアントクラブ': ['ドラゴンライダー', 'ジャイアントクラブ'],
+      'ゴーレム': ['ゴーレム', 'ケルベロス'],
+      '魔導機兵': ['魔導機兵', '巨大ロボ'],
+      'バトルバルーン': ['バトルバルーン', 'コロポックル'],
+      'ふとっちょ剣士': ['マザースパイダー', 'ふとっちょ剣士'],
+      'ケルベロス': ['カエル剣士', 'ケルベロス'],
+      'ヘッジホッグ': ['ホワイトドラゴン', 'ヘッジホッグ'],
+      'ワイバーン': ['ワイバーン', 'スライム'],
+      'ハーピー': ['スケルトン', 'ハーピー'],
+      'ドラゴンライダー': ['ドラゴンライダー', 'バット'],
+      'スライム': ['スライム', 'ブルードラゴン'],
+      'フェアリー': ['フェアリー', 'バクダンおやじ'],
+      'チビドラ': ['フェアリー', 'チビドラ'],
+      'ゴースト': ['ゴースト', 'クラーケン'],
+      'カンガルー': ['シャーク', 'カンガルー'],
+      'エンジェル': ['エンジェル', 'サイクロプス'],
+      'バット': ['ハーピー', 'バット'],
+      'マリオネット': ['ヘッジホッグ', 'マリオネット'],
+      'ネズミ剣士': ['カンガルー', 'ネズミ剣士'],
+      'プリティキャット': ['プリティキャット', 'ペンギン'],
+      'ヴァルキリー': ['マーマン', 'ヴァルキリー'],
+      'ゾンビ': ['マタンゴ', 'ゾンビ'],
+      'バーサーカー': ['バーサーカー', 'サムライビートル'],
+      '調査兵団': ['カエル剣士', '調査兵団'],
+      'マイマイ': ['アークエンジェル', 'マイマイ'],
+      'キラーカマキリ': ['デス', 'キラーカマキリ'],
+      'マタンゴ': ['オーク', 'マタンゴ'],
+      'トロール': ['マーメイド', 'トロール'],
+      'コロポックル': ['フクロウ', 'コロポックル'],
+      'ホワイトドラゴン': ['古代魔導士', 'ホワイトドラゴン'],
+      'ブラックドラゴン': ['マイマイ', 'ブラックドラゴン'],
+      'トレント': ['グリフォン', 'トレント'],
+      'リリス': ['ウィッチ', 'リリス'],
+      '古代魔導士': ['チビブル', '古代魔導士'],
+      'コング': ['サムライビートル', 'コング'],
+      '鬼ん子': ['カエル剣士', '鬼ん子'],
+      'グリフォン': ['リザードマン', 'グリフォン'],
+      'プリンセス': ['重剣士', 'プリンセス'],
+      'カタパルト': ['カタパルト', 'バトルバルーン'],
+      '大天狗': ['マリオネット', '大天狗'],
+      'タートルキャノン': ['タートルキャノン', 'ゴブリンバイク'],
+      'チビメタ': ['メタルドラゴン', 'チビメタ'],
+      'パワードスーツ': ['巨大ロボ', 'パワードスーツ'],
+      '雪ん子': ['おじさんハウス', '雪ん子'],
+      'ラビット': ['魔導機兵', 'ラビット'],
+      'ゼウス': ['プリティキャット', 'ゼウス']
+    };
+
+    const BASE_GOLD_REQS = {
+      'アーチャー': ['アーチャー', 'チビクロプス'],
+      'レッドドラゴン': ['マーマン', 'レッドドラゴン', 'ブルードラゴン'],
+      '魔法使い': ['魔法使い', 'キメラ'],
+      'ブルードラゴン': ['レッドドラゴン', 'サムライビートル', 'ブルードラゴン'],
+      'ゴブリン': ['ゴブリン', 'サムライビートル'],
+      '騎馬兵': ['騎馬兵', 'キラービー'],
+      'ゴブリンバイク': ['アーチャー', 'リザードマン', 'ゴブリンバイク'],
+      'スケルトン': ['ゴブリン', 'スケルトン', 'マザースパイダー'],
+      'ペンギン': ['アマゾネス', 'ペンギン'],
+      'デス': ['シャーク', 'デス'],
+      'リザードマン': ['リザードマン', 'ジャイアントベビー'],
+      '重剣士': ['デビル', '重剣士'],
+      'オーク': ['オーク', 'クレイジーフラワー'],
+      'チビブル': ['メデューサ', '巨大ロボ', 'チビブル'],
+      'デビル': ['デビル', 'キラービー', 'エルフ'],
+      'アシュラ': ['アシュラ', 'クラーケン'],
+      'アークエンジェル': ['フクロウ', 'アークエンジェル'],
+      'ジャイアントサイ': ['カエル剣士', 'ジャイアントサイ', 'フォックス'],
+      'ヌボボ': ['サタン', 'ヌボボ'],
+      'メデューサ': ['メデューサ', 'バクダンおやじ'],
+      'マーメイド': ['マーメイド', '巨大ロボ'],
+      'ヒュドラ': ['ヒュドラ', 'ジャイアントパンダ'],
+      'サイクロプス': ['サイクロプス', 'おじさんハウス', 'マンドラゴラ'],
+      'ミノタウロス': ['ミノタウロス', 'カエル剣士'],
+      'ジャイアントクラブ': ['ジャイアントクラブ', 'ペンギン'],
+      'ゴーレム': ['ゴーレム', 'ミノタウロス'],
+      'ふとっちょ剣士': ['魔導機兵', 'バトルバルーン', 'ふとっちょ剣士'],
+      'ヘッジホッグ': ['ケルベロス', 'ヘッジホッグ'],
+      'キメラ': ['ワイバーン', 'キメラ', 'フォックス'],
+      'ケルベロス': ['ハーピー', 'ドラゴンライダー', 'ケルベロス'],
+      'フクロウ': ['デビル', 'マンドラゴラ', 'フクロウ'],
+      'スライム': ['アシュラ', 'スライム'],
+      'フェアリー': ['ゴーレム', 'フェアリー'],
+      'ドラゴンライダー': ['メデューサ', 'ドラゴンライダー'],
+      'チビドラ': ['マーメイド', 'おじさんハウス', 'チビドラ'],
+      'おじさんハウス': ['ゴースト', 'おじさんハウス'],
+      'バクダンおやじ': ['ゴーレム', 'バクダンおやじ'],
+      'カンガルー': ['重剣士', 'カンガルー'],
+      'バット': ['エンジェル', 'バット'],
+      'ネズミ剣士': ['マリオネット', 'デス', 'ネズミ剣士'],
+      'ヴァルキリー': ['プリティキャット', 'ヴァルキリー'],
+      'マーマン': ['マーマン', 'フクロウ'],
+      'バーサーカー': ['ゾンビ', 'バーサーカー'],
+      '調査兵団': ['ゴーレム', '調査兵団'],
+      'キラーカマキリ': ['マイマイ', 'キラーカマキリ'],
+      'マタンゴ': ['マタンゴ', 'ワイバーン'],
+      'トロール': ['トロール', 'ジャイアントパンダ'],
+      'コロポックル': ['チビドラ', 'コロポックル'],
+      'エルフ': ['オーク', 'エルフ'],
+      'ホワイトドラゴン': ['レッドドラゴン', 'ブルードラゴン', 'ホワイトドラゴン'],
+      'ハーピー': ['騎馬兵', 'ハーピー'],
+      'ブラックドラゴン': ['ゴブリン', 'アークエンジェル', 'ブラックドラゴン'],
+      'トレント': ['トレント', 'バクダンおやじ'],
+      'クレイジーフラワー': ['ドラゴンライダー', 'クレイジーフラワー'],
+      'リリス': ['ヌボボ', 'リリス'],
+      'シャーク': ['古代魔導士', 'シャーク'],
+      '魔導機兵': ['魔導機兵', 'バット'],
+      'ジャイアントパンダ': ['マーマン', 'ジャイアントパンダ'],
+      'バトルバルーン': ['エンジェル', 'バトルバルーン', 'クラーケン'],
+      'キラービー': ['キラービー', 'スライム'],
+      'サタン': ['プリティキャット', 'サタン'],
+      'マリオネット': ['コング', 'マリオネット'],
+      'エンジェル': ['エンジェル', 'ゴブリンバイク'],
+      '鬼ん子': ['バーサーカー', '鬼ん子'],
+      'プリンセス': ['グリフォン', 'プリンセス'],
+      'カタパルト': ['カタパルト', 'ジャイアントクラブ', 'バット'],
+      '大天狗': ['カエル剣士', '大天狗'],
+      'グリフォン': ['マタンゴ', 'グリフォン', 'ジャイアントベビー'],
+      'タートルキャノン': ['タートルキャノン', 'トロール'],
+      'サムライビートル': ['スケルトン', 'サムライビートル'],
+      'パワードスーツ': ['ヒュドラ', 'チビメタ', 'パワードスーツ'],
+      '古代魔導士': ['マーメイド', 'バトルバルーン', '古代魔導士'],
+      'ゴースト': ['トレント', 'ゴースト', 'ヴァルキリー'],
+      'フォックス': ['雪ん子', 'フォックス'],
+      'コング': ['ラビット', 'コング'],
+      'アマゾネス': ['アマゾネス', 'トロール', 'コロポックル'],
+      'ゼウス': ['魔法使い', 'フェアリー', 'ゼウス']
+    };
+
+    const BASE_RAINBOW_REQS = {
+      'アーチャー': ['アーチャー', 'レッドドラゴン'],
+      '魔法使い': ['魔法使い', 'ブルードラゴン'],
+      'ゴブリン': ['ゴブリン', '騎馬兵', 'ゴブリンバイク'],
+      'スケルトン': ['スケルトン', 'ペンギン', 'デス'],
+      'リザードマン': ['リザードマン', '重剣士'],
+      'オーク': ['オーク', 'チビブル'],
+      'デビル': ['デビル', 'アシュラ', 'アークエンジェル'],
+      '騎馬兵': ['騎馬兵', 'ジャイアントサイ', 'ヌボボ'],
+      'メデューサ': ['メデューサ', 'マーメイド', 'ヒュドラ'],
+      'マタンゴ': ['マタンゴ', 'トレント', 'クレイジーフラワー'],
+      'マーメイド': ['マーメイド', 'リリス', 'シャーク'],
+      'ワイバーン': ['ワイバーン', 'ジャイアントパンダ', 'ホワイトドラゴン'],
+      '魔導機兵': ['メデューサ', '魔導機兵', 'バトルバルーン'],
+      'キラービー': ['キラービー', 'サタン', 'マリオネット'],
+      'エンジェル': ['エンジェル', '鬼ん子', 'プリンセス'],
+      'カタパルト': ['カタパルト', 'マリオネット', 'カンガルー'],
+      'サイクロプス': ['サイクロプス', 'ミノタウロス', 'ジャイアントクラブ'],
+      'ゴーレム': ['ゴーレム', 'ふとっちょ剣士', 'ヘッジホッグ'],
+      'キメラ': ['キメラ', 'ケルベロス', 'フクロウ'],
+      'アシュラ': ['アシュラ', 'コロポックル', '大天狗'],
+      'ハーピー': ['ハーピー', 'ペンギン', 'マリオネット'],
+      'グリフォン': ['ハーピー', 'グリフォン', 'タートルキャノン'],
+      'スライム': ['スライム', 'フェアリー', 'チビブル'],
+      'ミノタウロス': ['ミノタウロス', 'サムライビートル', 'ジャイアントパンダ'],
+      'ドラゴンライダー': ['アーチャー', 'ドラゴンライダー', 'チビドラ'],
+      'おじさんハウス': ['おじさんハウス', 'バクダンおやじ', 'カンガルー'],
+      'レッドドラゴン': ['レッドドラゴン', 'バット', 'ネズミ剣士'],
+      'チビドラ': ['チビドラ', 'ヴァルキリー', 'カンガルー'],
+      'ブルードラゴン': ['マーマン', 'バーサーカー', 'ブルードラゴン'],
+      '調査兵団': ['ドラゴンライダー', '調査兵団', 'キラーカマキリ'],
+      'コロポックル': ['マタンゴ', 'トロール', 'コロポックル'],
+      'ホワイトドラゴン': ['フェアリー', 'エルフ', 'ホワイトドラゴン'],
+      'ブラックドラゴン': ['キメラ', 'ハーピー', 'ブラックドラゴン'],
+      'グリーンドラゴン': ['ゴーレム', 'コロポックル', 'グリーンドラゴン'],
+      'パワードスーツ': ['リザードマン', '魔導機兵', 'パワードスーツ'],
+      '古代魔導士': ['ゴースト', 'フォックス', '古代魔導士'],
+      'トレント': ['トレント', 'コロポックル', 'コング'],
+      'アマゾネス': ['アマゾネス', 'コング', 'ブラックドラゴン'],
+      'ゼウス': ['ゼウス', 'ヴァルキリー', '古代魔導士']
+    };
+
+    const CHAR_EFFECTS = {
+      'グリーンドラゴン': {
+        gold: '攻撃力/防御力/HPアップ（大）＋スキル発動率アップ（中）',
+        rainbow: '金効果 ＋ 召喚コストが２減る'
+      }
+    };
+
+    // Verified direct impacts beyond our 35 trees (from game-tabi.com / shirodra.com)
+    const EXTRA_DIRECT_IMPACTS = [
+      ['アーチャー', 'silver', 'レッドドラゴン', 'gold'],
+      ['アーチャー', 'gold', 'ドラゴンライダー', 'rainbow'], ['アーチャー', 'gold', 'ウィッチ', 'rainbow'],
+      ['アーチャー', 'silver', 'ゴブリンバイク', 'gold'], ['アーチャー', 'silver', 'ゴクウ', 'gold'],
+      ['魔法使い', 'gold', '巨大ロボ', 'rainbow'], ['魔法使い', 'gold', 'ヘッジホッグ', 'rainbow'], ['魔法使い', 'gold', 'ケットシー', 'rainbow'],
+      ['魔法使い', 'silver', 'プリティキャット', 'gold'], ['魔法使い', 'silver', 'ゼウス', 'gold'], ['魔法使い', 'silver', 'フリーレン', 'gold'],
+      ['魔法使い', 'bronze', 'ウィッチ', 'silver'],
+      ['ゴブリン', 'gold', 'ゴブリンUFO', 'rainbow'], ['ゴブリン', 'gold', 'サイクロガール', 'rainbow'], ['ゴブリン', 'gold', 'シマリス', 'rainbow'],
+      ['スケルトン', 'gold', 'リリス', 'rainbow'], ['スケルトン', 'gold', 'チビホワ', 'rainbow'], ['スケルトン', 'gold', 'ノーム三兄弟', 'rainbow'],
+      ['スケルトン', 'silver', 'ホワドラガール', 'gold'], ['スケルトン', 'silver', 'サイクロスケルトン', 'gold'],
+      ['リザードマン', 'gold', 'ガッツ', 'rainbow'], ['リザードマン', 'gold', 'ディケイド', 'rainbow'],
+      ['リザードマン', 'silver', '竜剣士レードラ', 'gold'], ['リザードマン', 'bronze', 'サイクロスケルトン', 'silver'],
+      ['オーク', 'gold', 'ヴァルキリー', 'rainbow'], ['オーク', 'gold', 'チビクロプス', 'rainbow'],
+      ['オーク', 'silver', '金木研', 'gold'], ['オーク', 'bronze', 'ゴーカイレッド', 'silver'],
+      ['デビル', 'gold', 'サタン', 'rainbow'], ['デビル', 'gold', 'デス', 'rainbow'], ['デビル', 'gold', 'マミー', 'rainbow'],
+      ['デビル', 'bronze', '金木研', 'silver'],
+      ['騎馬兵', 'gold', 'ヌボボ', 'rainbow'], ['騎馬兵', 'silver', 'トレントガール', 'gold'], ['騎馬兵', 'silver', 'メタドラガール', 'gold'],
+      ['メデューサ', 'gold', 'ジャイアントパンダ', 'rainbow'], ['メデューサ', 'gold', 'キメラガール', 'rainbow'], ['メデューサ', 'bronze', 'サキュバス', 'silver'],
+      ['マタンゴ', 'gold', 'ふとっちょ剣士', 'rainbow'], ['マタンゴ', 'gold', 'イフリート', 'rainbow'],
+      ['マタンゴ', 'silver', 'トレントガール', 'gold'], ['マタンゴ', 'bronze', 'なめこ', 'silver'],
+      ['マーメイド', 'gold', 'プリンセス', 'rainbow'], ['マーメイド', 'gold', 'ブルドラガールズ', 'rainbow'],
+      ['マーメイド', 'silver', '古代魔導士', 'gold'], ['マーメイド', 'bronze', 'ポセイドーン', 'silver'],
+      ['ワイバーン', 'gold', 'ゾンビ', 'rainbow'], ['ワイバーン', 'gold', 'ミノガール', 'rainbow'], ['ワイバーン', 'gold', 'トレントガール', 'rainbow'],
+      ['ワイバーン', 'bronze', 'スカイドリーマー', 'silver'],
+      ['魔導機兵', 'gold', 'サムライビートル', 'rainbow'], ['魔導機兵', 'gold', '重剣士', 'rainbow'], ['魔導機兵', 'gold', 'メタルドラゴン', 'rainbow'],
+      ['魔導機兵', 'silver', '皇獣ガオウダーク', 'gold'], ['魔導機兵', 'bronze', 'ラビット', 'silver'], ['魔導機兵', 'bronze', 'バルーンガール', 'silver'],
+      ['キラービー', 'gold', 'クイーンビー', 'rainbow'], ['キラービー', 'gold', 'ネズミ剣士', 'rainbow'],
+      ['キラービー', 'bronze', 'ホワドラガール', 'silver'], ['キラービー', 'bronze', 'パピヨン', 'silver'],
+      ['エンジェル', 'gold', 'アークエンジェル', 'rainbow'], ['エンジェル', 'gold', '則巻アラレ', 'rainbow'], ['エンジェル', 'gold', 'シマリス', 'rainbow'],
+      ['エンジェル', 'bronze', 'ピクシードラゴン', 'silver'],
+      ['カタパルト', 'gold', 'ゾンビ', 'rainbow'], ['カタパルト', 'gold', 'ロックマン', 'rainbow'],
+      ['カタパルト', 'silver', 'バカボンのパパ', 'gold'], ['カタパルト', 'silver', 'メタルドラゴン', 'gold'],
+      ['サイクロプス', 'gold', 'ヌボボ', 'rainbow'], ['サイクロプス', 'gold', '浦飯幽助', 'rainbow'],
+      ['サイクロプス', 'silver', 'クラーケン', 'gold'], ['サイクロプス', 'silver', 'チビクロプス', 'gold'], ['サイクロプス', 'silver', 'サイクロスケルトン', 'gold'],
+      ['サイクロプス', 'bronze', 'サイクロガール', 'silver'],
+      ['ゴーレム', 'gold', 'ノーム三兄弟', 'rainbow'], ['ゴーレム', 'gold', '麻倉葉', 'rainbow'],
+      ['ゴーレム', 'bronze', 'ゴーレムガール', 'silver'],
+      ['キメラ', 'gold', 'キラーカマキリ', 'rainbow'], ['キメラ', 'gold', 'ワーウルフ', 'rainbow'],
+      ['キメラ', 'silver', 'チビグリ', 'gold'], ['キメラ', 'silver', '皇獣ガオウダーク', 'gold'], ['キメラ', 'bronze', 'キメラガール', 'silver'],
+      ['アシュラ', 'gold', 'チビブラ', 'rainbow'], ['アシュラ', 'gold', '金木研', 'rainbow'],
+      ['アシュラ', 'silver', 'イフリート', 'gold'], ['アシュラ', 'bronze', '竜剣士レードラ', 'silver'],
+      ['ハーピー', 'bronze', 'バット', 'silver'], ['ハーピー', 'silver', 'クラーケンガール', 'gold'],
+      ['グリフォン', 'gold', 'ペンギン', 'rainbow'], ['グリフォン', 'gold', 'ロックマン', 'rainbow'], ['グリフォン', 'gold', 'アークエンジェル', 'rainbow'],
+      ['グリフォン', 'silver', 'MFバルキリー', 'gold'], ['グリフォン', 'bronze', '麻倉葉', 'silver'],
+      ['スライム', 'gold', 'ヒュドラ', 'rainbow'], ['スライム', 'gold', '麻倉葉', 'rainbow'], ['スライム', 'bronze', 'リムル＝テンペスト', 'silver'],
+      ['ミノタウロス', 'gold', 'コング', 'rainbow'], ['ミノタウロス', 'bronze', 'ミノガール', 'silver'],
+      ['ドラゴンライダー', 'gold', '特殊部隊', 'rainbow'], ['ドラゴンライダー', 'gold', 'メタルドラゴン', 'rainbow'], ['ドラゴンライダー', 'gold', 'イフリート', 'rainbow'],
+      ['おじさんハウス', 'gold', 'サイクロガール', 'rainbow'], ['おじさんハウス', 'gold', 'アリンコ', 'rainbow'],
+      ['おじさんハウス', 'silver', 'マツリガミ', 'gold'], ['おじさんハウス', 'bronze', '雪ん子', 'silver'], ['おじさんハウス', 'bronze', 'チビホワ', 'silver'],
+      ['レッドドラゴン', 'gold', '鬼ん子', 'rainbow'], ['レッドドラゴン', 'gold', '竜剣士レードラ', 'rainbow'], ['レッドドラゴン', 'bronze', 'レッドラガール', 'silver'],
+      ['チビドラ', 'gold', 'ヘッジホッグ', 'rainbow'], ['チビドラ', 'gold', 'レッドラガール', 'rainbow'],
+      ['チビドラ', 'silver', 'クイーンビー', 'gold'], ['チビドラ', 'silver', '坂田銀時', 'gold'], ['チビドラ', 'bronze', '森羅日下部', 'silver'],
+      ['ブルードラゴン', 'gold', 'タートルキャノン', 'rainbow'], ['ブルードラゴン', 'gold', '竜魔導士ブルード', 'rainbow'], ['ブルードラゴン', 'bronze', 'ブルドラガールズ', 'silver'],
+      ['コロポックル', 'silver', 'アマゾネス', 'gold'], ['コロポックル', 'silver', 'ヴィーナス', 'gold'],
+      ['ホワイトドラゴン', 'gold', 'カエル剣士', 'rainbow'], ['ホワイトドラゴン', 'gold', 'チビホワ', 'rainbow'],
+      ['ホワイトドラゴン', 'silver', 'ケットシー', 'gold'], ['ホワイトドラゴン', 'silver', 'イフリート', 'gold'],
+      ['ブラックドラゴン', 'gold', 'マーマン', 'rainbow'], ['ブラックドラゴン', 'gold', 'アマゾネス', 'rainbow'], ['ブラックドラゴン', 'gold', 'ジャイアントクラブ', 'rainbow'],
+      ['ブラックドラゴン', 'silver', '麻倉葉', 'gold'], ['ブラックドラゴン', 'bronze', 'チビブラ', 'silver'], ['ブラックドラゴン', 'bronze', 'ブラドラガール', 'silver'],
+      ['グリーンドラゴン', 'bronze', 'アカズキン', 'silver'], ['グリーンドラゴン', 'bronze', 'アヌビス', 'silver'], ['グリーンドラゴン', 'bronze', 'パンダガール', 'silver'],
+      ['パワードスーツ', 'silver', 'メタドラガール', 'gold'], ['パワードスーツ', 'silver', 'アヌビス', 'gold'], ['パワードスーツ', 'silver', '竜守護者メタル', 'gold'], ['パワードスーツ', 'bronze', 'スタードラゴン', 'silver'],
+      ['古代魔導士', 'gold', 'ゴースト', 'rainbow'], ['古代魔導士', 'silver', 'シャーク', 'gold'], ['古代魔導士', 'silver', 'マミー', 'gold'], ['古代魔導士', 'bronze', 'ホワイトドラゴン', 'silver'],
+      ['トレント', 'gold', 'なめこ', 'rainbow'], ['トレント', 'gold', 'トレントガール', 'rainbow'], ['トレント', 'silver', 'ゴースト', 'gold'], ['トレント', 'silver', 'パピヨン', 'gold'], ['トレント', 'bronze', 'ミノタウロス', 'silver'], ['トレント', 'bronze', 'トレントガール', 'silver'],
+      ['アマゾネス', 'gold', 'マリオネット', 'rainbow'], ['アマゾネス', 'gold', 'レム', 'rainbow'], ['アマゾネス', 'silver', 'マザースパイダー', 'gold'], ['アマゾネス', 'silver', 'ペンギン', 'gold'], ['アマゾネス', 'silver', 'リムル＝テンペスト', 'gold'], ['アマゾネス', 'bronze', 'デビル', 'silver'], ['アマゾネス', 'bronze', 'ガッツ', 'silver'],
+      ['ゼウス', 'gold', 'プリンセス', 'rainbow'], ['ゼウス', 'gold', 'ミノガール', 'rainbow'], ['ゼウス', 'silver', 'フランケン', 'gold'], ['ゼウス', 'silver', '麻倉葉', 'gold'], ['ゼウス', 'silver', 'ウルトラヒーロー', 'gold'], ['ゼウス', 'bronze', 'キラービー', 'silver']
+    ];
+
+    const TIER_ORDER = ['bronze', 'silver', 'gold', 'rainbow'];
+    const TIER_META = {
+      bronze:  { label: '銅', full: '銅バッジ', lv: 1,  coin: 1000,  badgeClass: 'badge-bronze' },
+      silver:  { label: '銀', full: '銀バッジ', lv: 18, coin: 3000,  badgeClass: 'badge-silver' },
+      gold:    { label: '金', full: '金バッジ', lv: 27, coin: 9000,  badgeClass: 'badge-gold' },
+      rainbow: { label: '虹', full: '虹バッジ', lv: 32, coin: 15000, badgeClass: 'badge-rainbow' }
+    };
+
+    // 「城とドラゴン 調査」ノート（城ドラ総合ガイド / キャラクター育成 Deep Research）より反映
+    const NOTE_TIER_EFFECTS = {
+      bronze:  { small: '攻撃・防御・HPアップ（中）', large: '攻撃・防御・HPアップ（小）' },
+      silver:  { small: '攻撃・防御・HPアップ（大）', large: '攻撃・防御・HPアップ（中）' },
+      gold:    { small: '攻撃・防御・HPアップ（極大）＋スキル発動率アップ（中）', large: '攻撃・防御・HPアップ（大）＋スキル発動率アップ（中）' },
+      rainbow: { small: '金バッジ効果＋キャラごとに固有の強化あり', large: '金バッジ効果＋召喚コストが1減る（※個別例外あり）' }
+    };
+
+    const NOTE_CHAR_INFO = {
+      '重剣士': { role: '火力・範囲処理', meta: '中型・進撃・コスト2・最大5体' },
+      'バーサーカー': { role: '砦取り・流し・万能', meta: '中型・進撃・コスト2（虹・Lv40で大幅強化）' },
+      '魔導機兵': { role: '壁役・自己回復', meta: '中型・迎撃（初心者おすすめ）' },
+      'フェアリー': { role: '回復・対空補助', meta: '小型・迎撃・浮遊・コスト1・最大3体' },
+      'エンジェル': { role: '回復', meta: '中型・コスト3' },
+      'メデューサ': { role: '妨害（石化）・壁', meta: '中型・進撃' },
+      'ワイバーン': { role: '対大型・飛行火力', meta: '中型・進撃・コスト3' },
+      'カタパルト': { role: '対大型特化火力', meta: '中型・進撃・コスト3' },
+      'ドラゴンライダー': { role: '迎撃・対進撃中型', meta: '中型・迎撃・コスト3' },
+      'サイクロプス': { role: '主力火力', meta: '大型・進撃・コスト5・最大1体' },
+      'ヴィーナス': { role: '対大型・対空万能', meta: '大型・進撃・コスト5' },
+      'ゼウス': { role: '対中型・対ドラゴン', meta: '大型・進撃・コスト5' },
+      '大天狗': { role: '対空・引き寄せ', meta: '大型・進撃・コスト5' },
+      'トレント': { role: '対迎撃大型・壁生成', meta: '大型・進撃・コスト5' },
+      'レッドドラゴン': { role: '高耐久迎撃', meta: '大型・迎撃・コスト7' },
+      'リムル＝テンペスト': { role: '拘束・汎用火力', meta: 'コラボ（転スラ）' },
+      'アリリン': { role: '妨害・自己回復', meta: 'MIXシリーズ第4弾' }
+    };
+
+    const STORAGE_KEY = 'shirodora_badge_tool_v3';
+    let state = {
+      activeTab: 'route',
+      routeFilter: '',
+      selectedChar: '古代魔導士',
+      selectedTier: 'rainbow',
+      reverseChar: 'ゴーレム',
+      reverseTier: 'silver',
+      boxSearch: '',
+      myBox: {},
+      ownedBadges: {},
+      customRules: { silver: {}, gold: {}, rainbow: {} }
+    };
+
+    function badgeKey(name, tier) { return `${name}__${tier}`; }
+    function hasBadge(name, tier) { return !!state.ownedBadges[badgeKey(name, tier)]; }
+    function getCharLevel(name) { return Number(state.myBox[name]?.level) || 0; }
+
+    function toggleBadge(name, tier) {
+      const k = badgeKey(name, tier);
+      if (state.ownedBadges[k]) {
+        delete state.ownedBadges[k];
+        showToast(`${name} の${TIER_META[tier].label}バッジを未取得に戻しました`);
+      } else {
+        state.ownedBadges[k] = true;
+        if (getCharLevel(name) < TIER_META[tier].lv) {
+          state.myBox[name] = { level: TIER_META[tier].lv };
+        }
+        showToast(`${name} の${TIER_META[tier].label}バッジを「所持済」にしました`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setCharLevel(name, lv) {
+      state.myBox[name] = { level: Number(lv) || 0 };
+      saveState();
+      renderAll();
+    }
+
+    function getGraph() {
+      return {
+        silver: Object.assign({}, BASE_SILVER_REQS, state.customRules.silver || {}),
+        gold: Object.assign({}, BASE_GOLD_REQS, state.customRules.gold || {}),
+        rainbow: Object.assign({}, BASE_RAINBOW_REQS, state.customRules.rainbow || {})
+      };
+    }
+
+    function getSelectableTargets() {
+      const g = getGraph();
+      const all = new Set([...Object.keys(g.rainbow), ...Object.keys(g.gold), ...Object.keys(g.silver)]);
+      return Array.from(all).sort((a, b) => {
+        const ra = g.rainbow[a] ? 0 : g.gold[a] ? 1 : 2;
+        const rb = g.rainbow[b] ? 0 : g.gold[b] ? 1 : 2;
+        if (ra !== rb) return ra - rb;
+        return a.localeCompare(b, 'ja');
+      });
+    }
+
+    function getHighestVerifiedTier(name) {
+      const g = getGraph();
+      if (g.rainbow[name]) return 'rainbow';
+      if (g.gold[name]) return 'gold';
+      if (g.silver[name]) return 'silver';
+      return 'bronze';
+    }
+
+    function getAllKnownChars() {
+      const g = getGraph();
+      const set = new Set();
+      Object.entries(g.silver).forEach(([k, arr]) => { set.add(k); arr.forEach(c => set.add(c)); });
+      Object.entries(g.gold).forEach(([k, arr]) => { set.add(k); arr.forEach(c => set.add(c)); });
+      Object.entries(g.rainbow).forEach(([k, arr]) => { set.add(k); arr.forEach(c => set.add(c)); });
+      EXTRA_DIRECT_IMPACTS.forEach(([m, , t]) => { set.add(m); set.add(t); });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'ja'));
+    }
+
+    function buildTreeNode(name, tier, visited = new Set()) {
+      const g = getGraph();
+      const key = badgeKey(name, tier);
+      const owned = hasBadge(name, tier);
+      const node = { name, tier, key, owned, children: [], missingRecipe: false };
+      if (tier === 'bronze' || visited.has(key)) return node;
+      const nextVisited = new Set(visited);
+      nextVisited.add(key);
+
+      let childTier = null, reqList = null;
+      if (tier === 'rainbow') { childTier = 'gold'; reqList = g.rainbow[name]; }
+      else if (tier === 'gold') { childTier = 'silver'; reqList = g.gold[name]; }
+      else if (tier === 'silver') { childTier = 'bronze'; reqList = g.silver[name]; }
+
+      if (!reqList) { node.missingRecipe = true; return node; }
+      node.children = reqList.map(c => buildTreeNode(c, childTier, nextVisited));
+      return node;
+    }
+
+    function analyzeTree(rootNode) {
+      const neededBadges = new Map();
+      const readyNow = new Map();
+      const requiredLevels = new Map();
+
+      function walk(node, blocked) {
+        if (blocked) return false;
+        if (node.owned) return true;
+        let allChildrenDone = true;
+        node.children.forEach(ch => { if (!walk(ch, false)) allChildrenDone = false; });
+
+        const lvReq = TIER_META[node.tier].lv;
+        const charReady = getCharLevel(node.name) >= lvReq;
+        if (!requiredLevels.has(node.name)) {
+          requiredLevels.set(node.name, { maxLv: lvReq, tiers: new Set([node.tier]) });
+        } else {
+          const e = requiredLevels.get(node.name);
+          if (lvReq > e.maxLv) e.maxLv = lvReq;
+          e.tiers.add(node.tier);
+        }
+
+        const isReady = allChildrenDone && (node.tier === 'bronze' ? true : charReady);
+        if (!neededBadges.has(node.key)) {
+          neededBadges.set(node.key, { name: node.name, tier: node.tier, coin: TIER_META[node.tier].coin, readyNow: isReady });
+        }
+        if (isReady && !readyNow.has(node.key)) {
+          readyNow.set(node.key, { name: node.name, tier: node.tier, coin: TIER_META[node.tier].coin });
+        }
+        return false;
+      }
+
+      walk(rootNode, false);
+      let remainingCoins = 0;
+      neededBadges.forEach(b => remainingCoins += b.coin);
+
+      const allUnique = new Set();
+      function countAll(n) {
+        allUnique.add(n.key);
+        if (!n.owned) n.children.forEach(countAll);
+      }
+      countAll(rootNode);
+      const total = allUnique.size || 1;
+      const pct = rootNode.owned ? 100 : Math.round(((total - neededBadges.size) / total) * 100);
+      return { neededBadges, readyNow, requiredLevels, remainingCoins, totalNodes: total, pct };
+    }
+
+    // Build full reverse adjacency map: "char__tier" -> Set of "parentChar__parentTier"
+    function buildReverseEdgeMap() {
+      const rev = new Map();
+      const addEdge = (fromKey, toKey) => {
+        if (fromKey === toKey) return;
+        if (!rev.has(fromKey)) rev.set(fromKey, new Set());
+        rev.get(fromKey).add(toKey);
+      };
+      const g = getGraph();
+      Object.entries(g.silver).forEach(([p, arr]) => arr.forEach(c => addEdge(badgeKey(c, 'bronze'), badgeKey(p, 'silver'))));
+      Object.entries(g.gold).forEach(([p, arr]) => arr.forEach(c => addEdge(badgeKey(c, 'silver'), badgeKey(p, 'gold'))));
+      Object.entries(g.rainbow).forEach(([p, arr]) => arr.forEach(c => addEdge(badgeKey(c, 'gold'), badgeKey(p, 'rainbow'))));
+      EXTRA_DIRECT_IMPACTS.forEach(([m, mt, t, tt]) => addEdge(badgeKey(m, mt), badgeKey(t, tt)));
+      return rev;
+    }
+
+    function computeCascadingImpact(charName, startTier) {
+      const rev = buildReverseEdgeMap();
+      const startKey = badgeKey(charName, startTier);
+      const direct = [];
+      const indirect = [];
+      const seen = new Set([startKey]);
+
+      const firstHop = Array.from(rev.get(startKey) || []);
+      const queue = [];
+
+      firstHop.forEach(k => {
+        if (seen.has(k)) return;
+        seen.add(k);
+        const [name, tier] = k.split('__');
+        if (name !== charName) {
+          direct.push({ name, tier, via: `${charName}(${TIER_META[startTier].label})` });
+        }
+        queue.push({ key: k, via: `${name}(${TIER_META[tier].label})` });
+      });
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        const nexts = rev.get(cur.key);
+        if (!nexts) continue;
+        nexts.forEach(nk => {
+          if (seen.has(nk)) return;
+          seen.add(nk);
+          const [name, tier] = nk.split('__');
+          if (name !== charName) {
+            indirect.push({ name, tier, via: cur.via });
+          }
+          queue.push({ key: nk, via: `${name}(${TIER_META[tier].label})` });
+        });
+      }
+
+      const sortFn = (a, b) => TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier) || a.name.localeCompare(b.name, 'ja');
+      direct.sort(sortFn);
+      indirect.sort(sortFn);
+      return { direct, indirect };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            state.myBox = p.myBox || {};
+            state.ownedBadges = p.ownedBadges || {};
+            state.customRules = p.customRules || { silver: {}, gold: {}, rainbow: {} };
+            if (p.selectedChar) state.selectedChar = p.selectedChar;
+            if (p.selectedTier && TIER_ORDER.includes(p.selectedTier)) state.selectedTier = p.selectedTier;
+            if (p.reverseChar) state.reverseChar = p.reverseChar;
+            if (p.reverseTier) state.reverseTier = p.reverseTier;
+          }
+        }
+      } catch (e) {}
+      if (!getSelectableTargets().includes(state.selectedChar)) state.selectedChar = '古代魔導士';
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          myBox: state.myBox,
+          ownedBadges: state.ownedBadges,
+          customRules: state.customRules,
+          selectedChar: state.selectedChar,
+          selectedTier: state.selectedTier,
+          reverseChar: state.reverseChar,
+          reverseTier: state.reverseTier
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    let modalCb = null;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCb = onOk;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeConfirm() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      modalCb = null;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function renderHeader() {
+      const badgeCount = Object.keys(state.ownedBadges).length;
+      const charCount = getAllKnownChars().length;
+      document.getElementById('headerBadgeSummary').textContent = `所持バッジ ${badgeCount}個`;
+      document.getElementById('headerCharCount').textContent = `関連 ${charCount}キャラ`;
+    }
+
+    function renderTreeNodeHtml(node, analysis, isParentDone) {
+      const meta = TIER_META[node.tier];
+      const info = analysis.neededBadges.get(node.key);
+      const charLv = getCharLevel(node.name);
+      const isDone = node.owned || isParentDone;
+      const isReady = !isDone && info && info.readyNow;
+
+      let statusPill = '';
+      if (isParentDone) statusPill = '<span class="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">親所持で不要</span>';
+      else if (node.owned) statusPill = '<span class="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">✓ 所持済</span>';
+      else if (isReady) statusPill = '<span class="rounded-md bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-amber-950">今すぐ交換OK</span>';
+      else if (node.tier !== 'bronze' && charLv < meta.lv) statusPill = `<span class="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">Lv${meta.lv}必要（今${charLv || '未'}）</span>`;
+      else statusPill = '<span class="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600">下位待ち</span>';
+
+      const cardClass = isDone
+        ? 'border-emerald-200 bg-emerald-50/50 opacity-85'
+        : isReady ? 'border-amber-300 bg-amber-50/75 shadow-sm' : 'border-stone-200 bg-white';
+
+      const childrenHtml = (!node.owned && !isParentDone && node.children.length > 0)
+        ? `<div class="mt-2.5 space-y-2.5 ${isDone ? 'tree-branch-done' : 'tree-branch'}">
+            ${node.children.map(ch => renderTreeNodeHtml(ch, analysis, false)).join('')}
+          </div>`
+        : (node.missingRecipe && !isDone
+            ? `<div class="mt-1.5 ml-6 text-xs text-stone-400">※ このキャラの下位レシピは未収録（「追加・コイン計算」タブから追加可）</div>` : '');
+
+      return `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 ${cardClass}">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="${meta.badgeClass} shrink-0 rounded-md px-2 py-0.5 text-xs font-extrabold">${meta.label}</span>
+              <button type="button" data-jump-route="${esc(node.name)}" class="truncate text-sm font-extrabold text-stone-900 hover:text-amber-700 hover:underline">${esc(node.name)}</button>
+              <span class="text-xs font-medium text-stone-500">Lv${meta.lv}+</span>
+              ${statusPill}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${!isParentDone ? `
+                <button type="button" data-toggle-badge="${esc(node.name)}" data-badge-tier="${node.tier}" class="rounded-lg border px-3 py-1 text-xs font-bold transition ${node.owned ? 'border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50' : 'border-stone-300 bg-stone-50 text-stone-800 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800'}">
+                  ${node.owned ? '済✓解除' : 'バッジ済'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          ${childrenHtml}
+        </div>
+      `;
+    }
+
+    function renderRouteTab() {
+      const g = getGraph();
+      const targets = getSelectableTargets();
+      const f = state.routeFilter.trim();
+      const filtered = f ? targets.filter(n => n.includes(f)) : targets;
+      if (filtered.length > 0 && !filtered.includes(state.selectedChar)) state.selectedChar = filtered[0];
+
+      const rainbowOpts = filtered.filter(n => g.rainbow[n]);
+      const goldOpts = filtered.filter(n => !g.rainbow[n] && g.gold[n]);
+      const silverOpts = filtered.filter(n => !g.rainbow[n] && !g.gold[n] && g.silver[n]);
+
+      let optHtml = '';
+      if (rainbowOpts.length) optHtml += `<optgroup label="虹バッジ完全ルート（${rainbowOpts.length}キャラ）">` + rainbowOpts.map(n => `<option value="${esc(n)}" ${n === state.selectedChar ? 'selected' : ''}>🌈 ${esc(n)}</option>`).join('') + `</optgroup>`;
+      if (goldOpts.length) optHtml += `<optgroup label="金バッジまで収録（${goldOpts.length}キャラ）">` + goldOpts.map(n => `<option value="${esc(n)}" ${n === state.selectedChar ? 'selected' : ''}>🥇 ${esc(n)}</option>`).join('') + `</optgroup>`;
+      if (silverOpts.length) optHtml += `<optgroup label="銀バッジまで収録（${silverOpts.length}キャラ）">` + silverOpts.map(n => `<option value="${esc(n)}" ${n === state.selectedChar ? 'selected' : ''}>🥈 ${esc(n)}</option>`).join('') + `</optgroup>`;
+      document.getElementById('routeCharSelect').innerHTML = optHtml || '<option value="">該当なし</option>';
+
+      const maxTier = getHighestVerifiedTier(state.selectedChar);
+      if (TIER_ORDER.indexOf(state.selectedTier) > TIER_ORDER.indexOf(maxTier)) state.selectedTier = maxTier;
+
+      document.querySelectorAll('.tier-btn').forEach(btn => {
+        const t = btn.dataset.tier;
+        const avail = TIER_ORDER.indexOf(t) <= TIER_ORDER.indexOf(maxTier);
+        const active = t === state.selectedTier;
+        btn.disabled = !avail;
+        btn.className = 'tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition ' + (
+          !avail ? 'cursor-not-allowed bg-stone-100 text-stone-300' :
+          active ? `${TIER_META[t].badgeClass} shadow-sm ring-2 ring-offset-1 ring-stone-900/20` :
+          'bg-stone-100 text-stone-700 hover:bg-stone-200'
+        );
+      });
+
+      const rootNode = buildTreeNode(state.selectedChar, state.selectedTier);
+      const analysis = analyzeTree(rootNode);
+
+      document.getElementById('routeSummaryCards').innerHTML = `
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">達成率（${TIER_META[state.selectedTier].label}目標）</div>
+          <div class="mt-1 text-2xl font-extrabold text-stone-900">${analysis.pct}%</div>
+          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-100">
+            <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${analysis.pct}%"></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">残りの必要バッジ</div>
+          <div class="mt-1 text-2xl font-extrabold ${analysis.neededBadges.size === 0 ? 'text-emerald-600' : 'text-stone-900'}">${analysis.neededBadges.size}個</div>
+          <div class="mt-1 text-xs font-bold text-amber-700">今すぐ交換OK ${analysis.readyNow.size}個</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">残り必要コイン</div>
+          <div class="mt-1 text-2xl font-extrabold text-amber-700">${analysis.remainingCoins.toLocaleString()}枚</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">関わる残りキャラ</div>
+          <div class="mt-1 text-2xl font-extrabold text-stone-900">${analysis.requiredLevels.size}体</div>
+        </div>
+      `;
+
+      const nextBox = document.getElementById('routeNextActionBox');
+      if (rootNode.owned) {
+        nextBox.innerHTML = `<div class="flex items-center gap-2 text-sm font-extrabold text-emerald-800"><i data-lucide="check-circle-2" class="h-5 w-5"></i>「${esc(state.selectedChar)}」の${TIER_META[state.selectedTier].full}はすでに所持済みです！</div>`;
+      } else if (analysis.readyNow.size > 0) {
+        const pills = Array.from(analysis.readyNow.values()).slice(0, 12).map(b => `
+          <button type="button" data-toggle-badge="${esc(b.name)}" data-badge-tier="${b.tier}" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-sm font-bold text-stone-900 shadow-sm hover:border-emerald-400 hover:bg-emerald-50">
+            <span class="${TIER_META[b.tier].badgeClass} rounded px-1.5 py-0.5 text-xs">${TIER_META[b.tier].label}</span>
+            <span>${esc(b.name)}</span>
+            <span class="text-xs text-stone-400">${b.coin.toLocaleString()}</span>
+          </button>
+        `).join('');
+        nextBox.innerHTML = `
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            <h3 class="flex items-center gap-1.5 text-sm font-extrabold text-amber-950">
+              <i data-lucide="sparkles" class="h-4 w-4 text-amber-600"></i>次に交換できるバッジ（タップで所持済に登録）
+            </h3>
+            <span class="text-xs font-bold text-amber-800">${analysis.readyNow.size}個</span>
+          </div>
+          <div class="flex flex-wrap gap-2">${pills}</div>
+        `;
+      } else {
+        nextBox.innerHTML = `<div class="text-sm font-bold text-amber-950">前提バッジやキャラレベル（Lv18 / Lv27 / Lv32）がまだ足りていません。下のツリーまたは一覧表で更新してください。</div>`;
+      }
+
+      const effectBox = document.getElementById('routeEffectBox');
+      const eff = CHAR_EFFECTS[state.selectedChar];
+      const tierEff = NOTE_TIER_EFFECTS[state.selectedTier];
+      const noteInfo = NOTE_CHAR_INFO[state.selectedChar];
+      effectBox.classList.remove('hidden');
+      effectBox.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="${TIER_META[state.selectedTier].badgeClass} rounded px-2 py-0.5 text-xs font-bold">${TIER_META[state.selectedTier].full}効果</span>
+            ${eff && (state.selectedTier === 'gold' || state.selectedTier === 'rainbow')
+              ? `<span class="text-sm font-bold text-violet-950">個別：${esc(eff[state.selectedTier])}</span>`
+              : `<span class="text-xs font-semibold text-violet-900">小・中型：${esc(tierEff.small)} ／ 大型：${esc(tierEff.large)}</span>`}
+          </div>
+          ${noteInfo ? `<div class="text-xs text-violet-800"><span class="rounded bg-white/80 px-2 py-0.5 font-bold text-violet-900">${esc(noteInfo.role)}</span> <span class="ml-1">${esc(noteInfo.meta)}</span></div>` : ''}
+        </div>`;
+
+      document.getElementById('routeTreeContainer').innerHTML = renderTreeNodeHtml(rootNode, analysis, false);
+
+      const reqRows = Array.from(analysis.requiredLevels.entries()).sort((a, b) => b[1].maxLv - a[1].maxLv || a[0].localeCompare(b[0], 'ja'));
+      document.getElementById('routeCountBadge').textContent = `${reqRows.length}体`;
+      document.getElementById('routeReqTableBody').innerHTML = reqRows.length === 0
+        ? `<tr><td colspan="4" class="py-5 text-center text-stone-500">すべて達成済みです！</td></tr>`
+        : reqRows.map(([name, info]) => {
+            const curLv = getCharLevel(name);
+            const badges = Array.from(info.tiers).sort((a, b) => TIER_ORDER.indexOf(a) - TIER_ORDER.indexOf(b))
+              .map(t => `<span class="${TIER_META[t].badgeClass} mr-1 rounded px-2 py-0.5 text-xs font-bold">${TIER_META[t].label}</span>`).join('');
+            return `
+              <tr class="hover:bg-stone-50">
+                <td class="py-2.5 pr-3 font-bold text-stone-900">${esc(name)}</td>
+                <td class="px-2 py-2.5">${badges}</td>
+                <td class="px-2 py-2.5"><span class="rounded-md px-2.5 py-0.5 font-bold ${curLv >= info.maxLv ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-700'}">Lv${info.maxLv}</span></td>
+                <td class="px-2 py-2.5">
+                  <select data-box-select="${esc(name)}" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-sm font-semibold">
+                    <option value="0" ${curLv === 0 ? 'selected' : ''}>未所持</option>
+                    <option value="1" ${curLv === 1 ? 'selected' : ''}>Lv1</option>
+                    <option value="18" ${curLv === 18 ? 'selected' : ''}>Lv18</option>
+                    <option value="27" ${curLv === 27 ? 'selected' : ''}>Lv27</option>
+                    <option value="32" ${curLv === 32 ? 'selected' : ''}>Lv32</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    function renderReverseTab() {
+      const allNames = getAllKnownChars();
+      const q = document.getElementById('reverseCharSearch').value.trim();
+      const filtered = q ? allNames.filter(n => n.includes(q)) : allNames;
+      if (filtered.length > 0 && !filtered.includes(state.reverseChar)) state.reverseChar = filtered[0];
+
+      document.getElementById('reverseCharSelect').innerHTML = filtered.map(n =>
+        `<option value="${esc(n)}" ${n === state.reverseChar ? 'selected' : ''}>${esc(n)}</option>`
+      ).join('') || '<option value="">該当なし</option>';
+
+      document.querySelectorAll('.rev-tier-btn').forEach(btn => {
+        const t = btn.dataset.revTier;
+        const active = t === state.reverseTier;
+        btn.className = 'rev-tier-btn flex-1 rounded-xl px-2 py-2.5 text-sm font-bold transition ' + (
+          active ? `${TIER_META[t].badgeClass} shadow-sm ring-2 ring-offset-1 ring-stone-900/20` : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+        );
+      });
+
+      const hot = ['ゴーレム', 'アーチャー', '魔法使い', 'ゴブリン', 'リザードマン', 'サイクロプス', 'キメラ', 'スケルトン', 'デビル', 'レッドドラゴン', 'ブルードラゴン', 'コロポックル'];
+      document.getElementById('reverseQuickChips').innerHTML = hot.map(c => `
+        <button type="button" data-rev-pick="${esc(c)}" class="rounded-full border px-3 py-1 text-xs font-bold ${state.reverseChar === c ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'}">${esc(c)}</button>
+      `).join('');
+
+      const impact = computeCascadingImpact(state.reverseChar, state.reverseTier);
+      const total = impact.direct.length + impact.indirect.length;
+      const ownedNow = hasBadge(state.reverseChar, state.reverseTier);
+
+      document.getElementById('reverseImpactBanner').innerHTML = `
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">直接影響（1段階上）</div>
+          <div class="mt-1 text-2xl font-extrabold text-amber-700">${impact.direct.length}件</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">連鎖して上位に波及</div>
+          <div class="mt-1 text-2xl font-extrabold text-violet-700">${impact.indirect.length}件</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-stone-500">合計影響バッジ数</div>
+            <div class="mt-1 text-2xl font-extrabold text-stone-900">${total}件</div>
+          </div>
+          <button type="button" data-toggle-badge="${esc(state.reverseChar)}" data-badge-tier="${state.reverseTier}" class="rounded-xl px-3.5 py-2 text-xs font-bold transition ${ownedNow ? 'bg-emerald-600 text-white' : 'bg-stone-900 text-white hover:bg-amber-600'}">
+            ${ownedNow ? '✓ 所持済' : `${TIER_META[state.reverseTier].label}を済にする`}
+          </button>
+        </div>
+      `;
+
+      const selectable = new Set(getSelectableTargets());
+      const renderImpactList = (items, isDirect) => {
+        if (items.length === 0) return '<p class="text-sm text-stone-400">該当するバッジはありません。</p>';
+        return `<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">` + items.map(it => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border ${isDirect ? 'border-amber-200 bg-amber-50/40' : 'border-stone-200 bg-stone-50'} px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="${TIER_META[it.tier].badgeClass} shrink-0 rounded-md px-2 py-0.5 text-xs font-extrabold">${TIER_META[it.tier].label}</span>
+              <div class="min-w-0">
+                <div class="truncate text-sm font-bold text-stone-900">${esc(it.name)}</div>
+                <div class="truncate text-xs text-stone-500">${isDirect ? `直接必要` : `経由：${esc(it.via)}`}</div>
+              </div>
+            </div>
+            ${selectable.has(it.name) ? `<button type="button" data-jump-route="${esc(it.name)}" class="shrink-0 rounded-lg bg-white border border-stone-300 px-2.5 py-1 text-xs font-bold text-stone-800 hover:border-amber-400 hover:bg-amber-50">ツリー</button>` : ''}
+          </div>
+        `).join('') + `</div>`;
+      };
+
+      document.getElementById('reverseResultContainer').innerHTML = `
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="text-base font-extrabold text-stone-900">「${esc(state.reverseChar)}」の${TIER_META[state.reverseTier].full}で <span class="text-amber-700">直接</span> 解放に近づくキャラ（${impact.direct.length}件）</h2>
+          <div class="mt-3">${renderImpactList(impact.direct, true)}</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="text-base font-extrabold text-stone-900">さらに上位へ <span class="text-violet-700">連鎖して影響</span> するキャラ（${impact.indirect.length}件）</h2>
+          <p class="mt-1 text-xs text-stone-500">直接影響のバッジを取ることで、さらに上の金・虹バッジの前提条件も前進します。</p>
+          <div class="mt-3">${renderImpactList(impact.indirect, false)}</div>
+        </div>
+      `;
+    }
+
+    function renderBoxTab() {
+      const names = getAllKnownChars();
+      const g = getGraph();
+      const rainbowNames = Object.keys(g.rainbow).sort((a, b) => a.localeCompare(b, 'ja'));
+      let ownedChars = 0, totalBadges = 0, goldBadges = 0, rainbowBadges = 0;
+      names.forEach(n => { if (getCharLevel(n) > 0) ownedChars++; });
+      Object.keys(state.ownedBadges).forEach(k => {
+        totalBadges++;
+        if (k.endsWith('__gold')) goldBadges++;
+        if (k.endsWith('__rainbow')) rainbowBadges++;
+      });
+
+      document.getElementById('boxRainbowHeading').innerHTML = `<i data-lucide="award" class="h-5 w-5 text-amber-600"></i>虹バッジ全${rainbowNames.length}キャラの達成状況`;
+      document.getElementById('boxSummaryCards').innerHTML = `
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">所持登録キャラ</div>
+          <div class="mt-1 text-2xl font-extrabold text-stone-900">${ownedChars}<span class="text-xs font-semibold text-stone-400"> / ${names.length}</span></div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">所持バッジ合計</div>
+          <div class="mt-1 text-2xl font-extrabold text-emerald-700">${totalBadges}個</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">金バッジ所持</div>
+          <div class="mt-1 text-2xl font-extrabold text-amber-600">${goldBadges}個</div>
+          <div class="mt-0.5 text-xs text-stone-500">${goldBadges < 10 ? `次の節目10個まであと${10 - goldBadges}` : goldBadges < 50 ? `次の節目50個まであと${50 - goldBadges}` : '50個達成！次は全金'}</div>
+        </div>
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold text-stone-500">虹バッジ所持</div>
+          <div class="mt-1 text-2xl font-extrabold text-violet-600">${rainbowBadges}個</div>
+        </div>
+      `;
+
+      document.getElementById('boxReadinessGrid').innerHTML = rainbowNames.map(name => {
+        const an = analyzeTree(buildTreeNode(name, 'rainbow'));
+        return `
+          <button type="button" data-jump-route="${esc(name)}" class="flex flex-col rounded-xl border border-stone-200 bg-stone-50 p-3 text-left transition hover:border-amber-400 hover:bg-white">
+            <div class="flex w-full items-center justify-between gap-2">
+              <span class="truncate text-sm font-extrabold text-stone-900">${esc(name)}</span>
+              <span class="text-sm font-extrabold ${an.pct === 100 ? 'text-emerald-600' : 'text-stone-700'}">${an.pct}%</span>
+            </div>
+            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200">
+              <div class="h-full rounded-full ${an.pct === 100 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${an.pct}%"></div>
+            </div>
+            <div class="mt-1.5 text-xs text-stone-500">残 ${an.neededBadges.size}個・${an.remainingCoins.toLocaleString()}枚</div>
+          </button>
+        `;
+      }).join('');
+
+      const q = state.boxSearch.trim();
+      const filtered = q ? names.filter(n => n.includes(q)) : names;
+      document.getElementById('boxCharList').innerHTML = filtered.map(n => {
+        const lv = getCharLevel(n);
+        const tierBtns = TIER_ORDER.map(t => {
+          const on = hasBadge(n, t);
+          return `<button type="button" data-toggle-badge="${esc(n)}" data-badge-tier="${t}" class="rounded-md px-2 py-1 text-xs font-bold transition ${on ? TIER_META[t].badgeClass : 'bg-stone-100 text-stone-500 hover:bg-stone-200'}">${TIER_META[t].label}</button>`;
+        }).join('');
+        return `
+          <div class="rounded-xl border ${lv > 0 ? 'border-emerald-200 bg-emerald-50/30' : 'border-stone-200 bg-white'} px-3.5 py-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-sm font-bold text-stone-900">${esc(n)}</span>
+              <select data-box-select="${esc(n)}" class="rounded-lg border border-stone-300 bg-white px-2 py-1 text-xs font-bold">
+                <option value="0" ${lv === 0 ? 'selected' : ''}>未所持</option>
+                <option value="1" ${lv === 1 ? 'selected' : ''}>Lv1</option>
+                <option value="18" ${lv === 18 ? 'selected' : ''}>Lv18</option>
+                <option value="27" ${lv === 27 ? 'selected' : ''}>Lv27</option>
+                <option value="32" ${lv === 32 ? 'selected' : ''}>Lv32</option>
+              </select>
+            </div>
+            <div class="mt-2.5 flex items-center gap-1.5">
+              <span class="mr-1 text-xs font-semibold text-stone-500">バッジ:</span>${tierBtns}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderManageTab() {
+      const box = document.getElementById('customCharListBox');
+      const items = [];
+      ['rainbow', 'gold', 'silver'].forEach(t => Object.keys(state.customRules[t] || {}).forEach(name => items.push({ name, tier: t })));
+      if (items.length === 0) box.classList.add('hidden');
+      else {
+        box.classList.remove('hidden');
+        document.getElementById('customCharList').innerHTML = items.map(it => `
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-800">
+            <span class="${TIER_META[it.tier].badgeClass} rounded px-1.5 py-0.5 text-[10px]">${TIER_META[it.tier].label}</span>
+            ${esc(it.name)}
+            <button type="button" data-del-custom="${esc(it.name)}" data-del-tier="${it.tier}" class="ml-0.5 text-stone-400 hover:text-rose-600">×</button>
+          </span>
+        `).join('');
+      }
+      updateCoinCalc();
+    }
+
+    function updateCoinCalc() {
+      const b = Math.max(0, Number(document.getElementById('coinBronze').value) || 0);
+      const s = Math.max(0, Number(document.getElementById('coinSilver').value) || 0);
+      const g = Math.max(0, Number(document.getElementById('coinGold').value) || 0);
+      const r = Math.max(0, Number(document.getElementById('coinRainbow').value) || 0);
+      const owned = Math.max(0, Number(document.getElementById('coinOwned').value) || 0);
+      const total = b * 1000 + s * 3000 + g * 9000 + r * 15000;
+      const diff = Math.max(0, total - owned);
+      document.getElementById('coinTotalNeed').textContent = `${total.toLocaleString()} 枚`;
+      const rem = document.getElementById('coinRemaining');
+      rem.textContent = diff > 0 ? `${diff.toLocaleString()} 枚` : '足りています！';
+      rem.className = 'mt-0.5 text-xl font-extrabold ' + (diff > 0 ? 'text-amber-700' : 'text-emerald-600');
+      const paceBox = document.getElementById('coinPaceBox');
+      if (paceBox) {
+        if (diff > 0) {
+          const daysBoth = Math.ceil(diff / 1200);
+          const daysTrophy = Math.ceil(diff / 500);
+          paceBox.innerHTML = `入手ペース目安（開催時）：トロフィー争奪3勝 <strong>500枚/日</strong> ＋ リーグ争奪5勝 <strong>700枚/日</strong>（合計1,200枚/日）＋ 月間ミッション最大 <strong>2,500枚/月</strong><br /><span class="font-bold text-amber-800">不足 ${diff.toLocaleString()} 枚の目安：</span>両方毎日で約 <strong>${daysBoth}日</strong> ／ トロフィー争奪のみで約 <strong>${daysTrophy}日</strong>`;
+        } else {
+          paceBox.innerHTML = `入手ペース目安：トロフィー争奪3勝 <strong>500枚/日</strong> ／ リーグ争奪5勝 <strong>700枚/日</strong> ／ 月間ミッション最大 <strong>2,500枚/月</strong>`;
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = 'tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition ' + (
+          active ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+        );
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeader();
+      if (state.activeTab === 'route') renderRouteTab();
+      else if (state.activeTab === 'reverse') renderReverseTab();
+      else if (state.activeTab === 'box') renderBoxTab();
+      else if (state.activeTab === 'manage') renderManageTab();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('routeCharFilter').addEventListener('input', e => { state.routeFilter = e.target.value; renderRouteTab(); });
+    document.getElementById('routeCharSelect').addEventListener('change', e => { state.selectedChar = e.target.value; saveState(); renderRouteTab(); });
+    document.getElementById('tierSelector').addEventListener('click', e => {
+      const btn = e.target.closest('.tier-btn');
+      if (!btn || btn.disabled) return;
+      state.selectedTier = btn.dataset.tier;
+      saveState();
+      renderRouteTab();
+    });
+    document.getElementById('reverseCharSearch').addEventListener('input', () => renderReverseTab());
+    document.getElementById('reverseCharSelect').addEventListener('change', e => { state.reverseChar = e.target.value; saveState(); renderReverseTab(); });
+    document.getElementById('reverseTierSelector').addEventListener('click', e => {
+      const btn = e.target.closest('.rev-tier-btn');
+      if (!btn) return;
+      state.reverseTier = btn.dataset.revTier;
+      saveState();
+      renderReverseTab();
+    });
+    document.getElementById('boxSearchInput').addEventListener('input', e => { state.boxSearch = e.target.value; renderBoxTab(); });
+    document.getElementById('boxResetBtn').addEventListener('click', () => {
+      openConfirm('登録データをリセット', '所持キャラLvと所持バッジのチェックをすべて解除しますか？', () => {
+        state.myBox = {};
+        state.ownedBadges = {};
+        saveState();
+        renderAll();
+        showToast('すべての登録をリセットしました');
+      });
+    });
+    document.getElementById('headerClearBtn').addEventListener('click', () => {
+      openConfirm(
+        '履歴・保存データをすべて消去',
+        '所持キャラLv、所持バッジ、追加したカスタムルール、選択履歴をすべて消去して初期状態に戻します。よろしいですか？',
+        () => {
+          state.routeFilter = '';
+          state.selectedChar = '古代魔導士';
+          state.selectedTier = 'rainbow';
+          state.reverseChar = 'ゴーレム';
+          state.reverseTier = 'silver';
+          state.boxSearch = '';
+          state.myBox = {};
+          state.ownedBadges = {};
+          state.customRules = { silver: {}, gold: {}, rainbow: {} };
+          document.getElementById('routeCharFilter').value = '';
+          document.getElementById('reverseCharSearch').value = '';
+          document.getElementById('boxSearchInput').value = '';
+          ['coinBronze', 'coinSilver', 'coinGold', 'coinRainbow', 'coinOwned'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '0';
+          });
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          updateCoinCalc();
+          switchTab('route');
+          showToast('履歴と保存データをすべて消去しました');
+        }
+      );
+    });
+    document.getElementById('openNewWindowBtn').addEventListener('click', () => {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          showToast('ポップアップがブロックされました。ブラウザ設定で許可してください');
+        } else {
+          showToast('新しいウィンドウで開きました');
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } catch (e) {
+        showToast('この表示環境では別ウィンドウを開けませんでした。HTMLをダウンロードして開いてください');
+      }
+    });
+    document.getElementById('modalCancel').addEventListener('click', closeConfirm);
+    document.getElementById('modalOk').addEventListener('click', () => { if (modalCb) modalCb(); closeConfirm(); });
+    document.querySelectorAll('.coin-input').forEach(i => i.addEventListener('input', updateCoinCalc));
+
+    document.getElementById('customCharForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('customName').value.trim();
+      const tier = document.getElementById('customTier').value;
+      const children = Array.from(new Set(document.getElementById('customChildren').value.split(/[,、，\n]+/).map(s => s.trim()).filter(Boolean)));
+      if (!name || children.length === 0) return;
+      if (!state.customRules[tier]) state.customRules[tier] = {};
+      state.customRules[tier][name] = children;
+      state.selectedChar = name;
+      state.selectedTier = tier;
+      state.routeFilter = '';
+      document.getElementById('routeCharFilter').value = '';
+      saveState();
+      e.target.reset();
+      showToast(`「${name}」の${TIER_META[tier].label}ルートを追加しました`);
+      switchTab('route');
+    });
+
+    document.addEventListener('click', e => {
+      const tb = e.target.closest('[data-toggle-badge]');
+      if (tb) { toggleBadge(tb.dataset.toggleBadge, tb.dataset.badgeTier); return; }
+      const jump = e.target.closest('[data-jump-route]');
+      if (jump) {
+        const target = jump.dataset.jumpRoute;
+        if (getSelectableTargets().includes(target)) {
+          state.selectedChar = target;
+          state.routeFilter = '';
+          document.getElementById('routeCharFilter').value = '';
+          state.selectedTier = getHighestVerifiedTier(target);
+          saveState();
+          switchTab('route');
+        } else {
+          showToast(`「${target}」は銅バッジのみ・または未収録です`);
+        }
+        return;
+      }
+      const rev = e.target.closest('[data-rev-pick]');
+      if (rev) {
+        state.reverseChar = rev.dataset.revPick;
+        document.getElementById('reverseCharSearch').value = '';
+        saveState();
+        renderReverseTab();
+        return;
+      }
+      const del = e.target.closest('[data-del-custom]');
+      if (del) {
+        delete state.customRules[del.dataset.delTier][del.dataset.delCustom];
+        saveState();
+        renderAll();
+        showToast('カスタムルールを削除しました');
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const sel = e.target.closest('[data-box-select]');
+      if (sel) setCharLevel(sel.dataset.boxSelect, sel.value);
+    });
+
+    loadState();
+    switchTab('route');
+  </script>
+</body>
+</html>
